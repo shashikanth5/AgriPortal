@@ -1,26 +1,27 @@
 import { useMemo, useState } from 'react';
 import { MapPin, Phone, Thermometer, Warehouse } from 'lucide-react';
 import Select from '../components/common/Select';
+import LocationSelector from '../components/layout/LocationSelector';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import EmptyState from '../components/common/EmptyState';
 import { availabilityOptions, storageFacilities, storageTypes } from '../data/storage';
-import { getDistricts, locationData, formatLocation } from '../data/locations';
+import { emptyLocation, formatLocation, samePlace } from '../data/locations';
 import { usePageMeta } from '../utils/usePageMeta';
 
 const tone = { Available: 'success', Limited: 'warning', Full: 'danger' };
 
 export default function Storage() {
-  const [filters, setFilters] = useState({ state: '', district: '', type: '', availability: '' });
+  const [filters, setFilters] = useState({ location: { ...emptyLocation }, type: '', availability: '' });
   const [active, setActive] = useState(null);
   usePageMeta('Godown & Cold Storage | AgriPortal', 'Find godowns, warehouses, and cold storage with capacity and contact details.');
 
-  const districts = getDistricts(filters.state);
   const results = useMemo(
     () =>
       storageFacilities.filter((facility) => {
-        if (filters.state && facility.location.state !== filters.state) return false;
-        if (filters.district && facility.location.district !== filters.district) return false;
+        if (!samePlace(facility.location, filters.location, 'state')) return false;
+        if (!samePlace(facility.location, filters.location, 'district')) return false;
+        if (!samePlace(facility.location, filters.location, 'subDistrict')) return false;
         if (filters.type && facility.type !== filters.type) return false;
         if (filters.availability && facility.availability !== filters.availability) return false;
         return true;
@@ -38,9 +39,16 @@ export default function Storage() {
           </div>
         </header>
         <div className="filter-panel">
+          <LocationSelector
+            mode="filter"
+            required={false}
+            showPincode={false}
+            showVillage={false}
+            idPrefix="storage"
+            value={filters.location}
+            onChange={(location) => setFilters({ ...filters, location })}
+          />
           <div className="filter-grid">
-            <Select label="State" value={filters.state} options={locationData.map((item) => item.name)} onChange={(event) => setFilters({ ...filters, state: event.target.value, district: '' })} />
-            <Select label="District" value={filters.district} options={districts.map((item) => item.name)} onChange={(event) => setFilters({ ...filters, district: event.target.value })} />
             <Select label="Type" value={filters.type} options={storageTypes} onChange={(event) => setFilters({ ...filters, type: event.target.value })} />
             <Select label="Availability" value={filters.availability} options={availabilityOptions} onChange={(event) => setFilters({ ...filters, availability: event.target.value })} />
           </div>

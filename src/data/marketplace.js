@@ -1,3 +1,5 @@
+import { samePlace } from './locations';
+
 export const marketplaceListings = [
   {
     id: 'm-paddy-sell',
@@ -167,9 +169,9 @@ export function filterListings(items, filters) {
     if (filters.mode === 'sell' && item.type !== 'sell') return false;
     if (filters.mode === 'buy' && item.type !== 'buy') return false;
     if (filters.crop && item.cropId !== filters.crop) return false;
-    if (filters.state && item.location?.state !== filters.state) return false;
-    if (filters.district && item.location?.district !== filters.district) return false;
-    if (filters.mandal && item.location?.mandal !== filters.mandal) return false;
+    if (filters.location && !samePlace(item.location, filters.location, 'state')) return false;
+    if (filters.location && !samePlace(item.location, filters.location, 'district')) return false;
+    if (filters.location && !samePlace(item.location, filters.location, 'subDistrict')) return false;
     if (filters.verified && !item.verified) return false;
     if (filters.quantity && Number(item.quantity) < Number(filters.quantity)) return false;
     if (filters.maxPrice && (!item.price || Number(item.price) > Number(filters.maxPrice))) return false;

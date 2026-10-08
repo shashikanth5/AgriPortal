@@ -1,5 +1,6 @@
 import { Bell, Headphones, Home, ShoppingBag, Store, Tag, Users } from 'lucide-react';
 import ProfileCard from '../components/dashboard/ProfileCard';
+import DashboardLocation from '../components/layout/DashboardLocation';
 import DashboardLink from '../components/dashboard/DashboardLink';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
@@ -20,6 +21,7 @@ export default function SellerDashboard() {
     <div className="soft-page">
       <div className="wrap dashboard-wrap">
         <ProfileCard />
+        <DashboardLocation />
         <div className="dash-list">
           <DashboardLink to="/" icon={Home}>Home</DashboardLink>
           <DashboardLink to="/seller/sell-crop" icon={Tag}>Sell Crop</DashboardLink>

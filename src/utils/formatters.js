@@ -27,6 +27,11 @@ export function createId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+export function applicationNumber(prefix = 'AGR') {
+  const serial = String(Math.floor(100000 + Math.random() * 900000));
+  return `${prefix}-2026-${serial}`;
+}
+
 export function dashboardPath(role) {
   if (role === 'buyer') return '/buyer/dashboard';
   if (role === 'seller') return '/seller/dashboard';

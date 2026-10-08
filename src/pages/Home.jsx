@@ -93,19 +93,28 @@ export default function Home() {
         <p className="wrap stats-note">Portal snapshot using demonstration figures.</p>
       </section>
 
-      <section className="section wrap">
-        <div className="section-head">
-          <h2>How It Works</h2>
+      <section className="section">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <h2>How It Works</h2>
+              <p>Five steps from creating an account to completing a trade.</p>
+            </div>
+          </div>
+          <ol className="how-steps">
+            {howItWorks.map((item) => (
+              <li key={item.step}>
+                <div className="how-marker" aria-hidden="true">
+                  <span>{item.step}</span>
+                </div>
+                <article>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </article>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="steps">
-          {howItWorks.map((item) => (
-            <li key={item.step}>
-              <span>{item.step}</span>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </li>
-          ))}
-        </ol>
       </section>
 
       <section className="section section-soft">

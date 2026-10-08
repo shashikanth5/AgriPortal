@@ -45,16 +45,28 @@ export default function ForgotPassword() {
         </div>
       ) : (
         <form className="stack" onSubmit={submit} noValidate>
-          <Input
-            label="Mobile Number"
-            icon={Phone}
-            inputMode="numeric"
-            maxLength={10}
-            value={form.mobile}
-            error={errors.mobile}
-            onChange={(event) => setForm({ ...form, mobile: event.target.value.replace(/\D/g, '').slice(0, 10) })}
+          <OtpField
+            mobile={form.mobile}
+            value={form.otp}
+            onChange={(otp) => setForm({ ...form, otp })}
+            verified={otpVerified}
+            onVerified={setOtpVerified}
+            error={errors.otp}
+            contact={(
+              <Input
+                label="Mobile Number"
+                icon={Phone}
+                inputMode="numeric"
+                maxLength={10}
+                value={form.mobile}
+                error={errors.mobile}
+                onChange={(event) => {
+                  setOtpVerified(false);
+                  setForm({ ...form, mobile: event.target.value.replace(/\D/g, '').slice(0, 10), otp: '' });
+                }}
+              />
+            )}
           />
-          <OtpField value={form.otp} onChange={(otp) => setForm({ ...form, otp })} verified={otpVerified} onVerified={setOtpVerified} error={errors.otp} />
           <Input label="New password" icon={Lock} type="password" value={form.password} error={errors.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
           <Input label="Confirm password" icon={Lock} type="password" value={form.confirm} error={errors.confirm} onChange={(event) => setForm({ ...form, confirm: event.target.value })} />
           {formError && <p className="field-error">{formError}</p>}

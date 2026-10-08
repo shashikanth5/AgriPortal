@@ -3,27 +3,30 @@ import { Lock, ShieldCheck } from 'lucide-react';
 import Input from './Input';
 import Button from './Button';
 import { useLanguage } from '../../context/LanguageContext';
-import { validateOtp, verifyMockOtp } from '../../utils/validation';
+import { confirmOtp, sendOtp } from '../../services/otpService';
+import { validateOtp } from '../../utils/validation';
 
-export default function OtpField({ value, onChange, verified, onVerified, error }) {
+export default function OtpField({ mobile, contact, value, onChange, verified, onVerified, error }) {
   const { t } = useLanguage();
   const [localError, setLocalError] = useState('');
   const [sent, setSent] = useState(false);
 
-  function sendOtp() {
+  async function requestCode() {
+    const result = await sendOtp(mobile);
     setSent(true);
-    setLocalError('');
+    setLocalError(result.ok ? '' : result.message);
   }
 
-  function verify() {
+  async function verify() {
     const message = validateOtp(value);
     if (message) {
       setLocalError(message);
       onVerified(false);
       return;
     }
-    if (!verifyMockOtp(value)) {
-      setLocalError('Incorrect OTP. This prototype accepts 123456 only.');
+    const result = await confirmOtp(mobile, value);
+    if (!result.ok) {
+      setLocalError(result.message);
       onVerified(false);
       return;
     }
@@ -33,6 +36,15 @@ export default function OtpField({ value, onChange, verified, onVerified, error 
 
   return (
     <div className="otp-block">
+      <div className="otp-row">
+        {contact}
+        <Button type="button" variant="outline" onClick={requestCode}>
+          {t('Send OTP')}
+        </Button>
+      </div>
+      {sent && !verified && (
+        <p className="field-hint">{t('Prototype only. No SMS is sent. Use OTP 123456.')}</p>
+      )}
       <div className="otp-row">
         <Input
           label="OTP"
@@ -48,19 +60,11 @@ export default function OtpField({ value, onChange, verified, onVerified, error 
           }}
           error={localError || error}
         />
-        <Button variant="blue" icon={<ShieldCheck size={18} />} onClick={verify}>
+        <Button type="button" variant="blue" icon={<ShieldCheck size={18} />} onClick={verify}>
           {t('Verify OTP')}
         </Button>
       </div>
-      <div className="otp-actions">
-        <button type="button" className="text-link" onClick={sendOtp}>
-          {t('Send OTP')}
-        </button>
-        {verified && <span className="success-text">{t('OTP verified successfully')}</span>}
-      </div>
-      {sent && !verified && (
-        <p className="field-hint">{t('Prototype only. No SMS is sent. Use OTP 123456.')}</p>
-      )}
+      {verified && <p className="success-text">Mobile number verified successfully</p>}
     </div>
   );
 }

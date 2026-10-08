@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "import:lgd": "node scripts/import-lgd-data.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.544.0",

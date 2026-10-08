@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Mail, Phone, UserRound } from 'lucide-react';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
-import { LocationFields } from '../components/layout/LocationSelector';
+import LocationSelector from '../components/layout/LocationSelector';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../utils/usePageMeta';
-import { hasErrors, required, validateEmail, validateMobile, validatePincode } from '../utils/validation';
+import { emptyLocation } from '../data/locations';
+import { hasErrors, required, validateEmail, validateLocation, validateMobile } from '../utils/validation';
 import { dashboardPath } from '../utils/formatters';
 
 export default function Profile() {
@@ -17,7 +18,7 @@ export default function Profile() {
     lastName: user?.lastName || '',
     email: user?.email || '',
     mobile: user?.mobile || '',
-    location: user?.location || { state: '', district: '', mandal: '', village: '', pincode: '' },
+    location: user?.location || { ...emptyLocation },
   });
   usePageMeta('Edit Profile | AgriPortal', 'Update your AgriPortal profile and location.');
 
@@ -28,11 +29,7 @@ export default function Profile() {
       lastName: required(form.lastName),
       email: validateEmail(form.email),
       mobile: validateMobile(form.mobile),
-      state: required(form.location.state),
-      district: required(form.location.district),
-      mandal: required(form.location.mandal),
-      village: required(form.location.village),
-      pincode: validatePincode(form.location.pincode),
+      ...validateLocation(form.location),
     };
     setErrors(next);
     if (hasErrors(next)) return;
@@ -50,7 +47,7 @@ export default function Profile() {
         </div>
         <Input label="Email" icon={Mail} value={form.email} error={errors.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
         <Input label="Mobile" icon={Phone} inputMode="numeric" maxLength={10} value={form.mobile} error={errors.mobile} onChange={(event) => setForm({ ...form, mobile: event.target.value.replace(/\D/g, '').slice(0, 10) })} />
-        <LocationFields value={form.location} errors={errors} idPrefix="profile" onChange={(location) => setForm({ ...form, location })} />
+        <LocationSelector value={form.location} errors={errors} idPrefix="profile" onChange={(location) => setForm({ ...form, location })} />
         {saved && <p className="success-text">Profile updated on this device.</p>}
         <Button type="submit">Save profile</Button>
         <Button to={dashboardPath(user?.role)} variant="outline">Back to dashboard</Button>

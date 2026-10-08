@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { Clock, MapPin, Phone, Search } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
+import LocationSelector from '../components/layout/LocationSelector';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import { mandis } from '../data/mandis';
 import { crops } from '../data/crops';
-import { locationData, getDistricts, formatLocation } from '../data/locations';
+import { emptyLocation, formatLocation, samePlace } from '../data/locations';
 import { formatInr } from '../utils/formatters';
 import { usePageMeta } from '../utils/usePageMeta';
 import EmptyState from '../components/common/EmptyState';
@@ -14,16 +15,16 @@ import EmptyState from '../components/common/EmptyState';
 const statusTone = { Open: 'success', Auction: 'info', Closed: 'danger' };
 
 export default function Mandis() {
-  const [filters, setFilters] = useState({ search: '', state: '', district: '', crop: '' });
+  const [filters, setFilters] = useState({ search: '', crop: '', location: { ...emptyLocation } });
   const [active, setActive] = useState(null);
   usePageMeta('Mandi List | AgriPortal', 'Search agricultural market yards, opening times, and indicative crop prices.');
 
-  const districts = getDistricts(filters.state);
   const results = useMemo(
     () =>
       mandis.filter((mandi) => {
-        if (filters.state && mandi.location.state !== filters.state) return false;
-        if (filters.district && mandi.location.district !== filters.district) return false;
+        if (!samePlace(mandi.location, filters.location, 'state')) return false;
+        if (!samePlace(mandi.location, filters.location, 'district')) return false;
+        if (!samePlace(mandi.location, filters.location, 'subDistrict')) return false;
         if (filters.crop && !mandi.crops.some((crop) => crop.name === filters.crop)) return false;
         if (filters.search) {
           const blob = `${mandi.name} ${formatLocation(mandi.location)}`.toLowerCase();
@@ -45,9 +46,16 @@ export default function Mandis() {
         </header>
         <div className="filter-panel">
           <Input label="Search" icon={Search} value={filters.search} placeholder="Search mandi or place" onChange={(event) => setFilters({ ...filters, search: event.target.value })} />
+          <LocationSelector
+            mode="filter"
+            required={false}
+            showPincode={false}
+            showVillage={false}
+            idPrefix="mandi"
+            value={filters.location}
+            onChange={(location) => setFilters({ ...filters, location })}
+          />
           <div className="filter-grid">
-            <Select label="State" value={filters.state} options={locationData.map((item) => item.name)} onChange={(event) => setFilters({ ...filters, state: event.target.value, district: '' })} />
-            <Select label="District" value={filters.district} options={districts.map((item) => item.name)} onChange={(event) => setFilters({ ...filters, district: event.target.value })} />
             <Select label="Crop" value={filters.crop} options={crops.map((crop) => crop.name)} onChange={(event) => setFilters({ ...filters, crop: event.target.value })} />
           </div>
         </div>

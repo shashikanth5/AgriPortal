@@ -8,6 +8,7 @@ import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import EmptyState from '../components/common/EmptyState';
 import { filterListings, marketplaceListings } from '../data/marketplace';
+import { emptyLocation } from '../data/locations';
 import { usePortal } from '../context/PortalContext';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../utils/usePageMeta';
@@ -16,9 +17,7 @@ const emptyFilters = {
   mode: 'all',
   search: '',
   crop: '',
-  state: '',
-  district: '',
-  mandal: '',
+  location: { ...emptyLocation },
   quantity: '',
   maxPrice: '',
   verified: false,

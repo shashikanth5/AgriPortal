@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { ChevronDown, MapPin, Menu, UserRound } from 'lucide-react';
 import Logo from '../common/Logo';
 import MobileMenu from './MobileMenu';
-import LocationSelector from './LocationSelector';
+import { LocationModal } from './LocationSelector';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { usePortal } from '../../context/PortalContext';
@@ -28,7 +28,7 @@ export default function Header() {
   const [locationOpen, setLocationOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const servicesRef = useRef(null);
-  const place = location.district || location.state || t('Location');
+  const place = location.districtName || location.district || location.stateName || location.state || t('Location');
 
   useEffect(() => {
     function onPointer(event) {
@@ -110,7 +110,7 @@ export default function Header() {
         </div>
       </div>
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <LocationSelector open={locationOpen} onClose={() => setLocationOpen(false)} />
+      <LocationModal open={locationOpen} onClose={() => setLocationOpen(false)} />
     </header>
   );
 }

@@ -26,6 +26,27 @@ export function validateEmail(value) {
   return '';
 }
 
+export function validateLocation(location, { requireVillage = true, requireSubDistrict = true, requirePincode = true } = {}) {
+  const state = location?.stateId || location?.stateName || location?.state;
+  const district = location?.districtId || location?.districtName || location?.district;
+  const subDistrict = location?.subDistrictId || location?.subDistrictName || location?.mandal;
+  const village = location?.villageId || location?.villageName || location?.village;
+  const subDistrictError = requireSubDistrict ? required(subDistrict) : '';
+  const pincodeError = requirePincode
+    ? validatePincode(location?.pincode)
+    : location?.pincode && !/^\d{6}$/.test(String(location.pincode))
+      ? 'Enter a valid 6-digit pincode'
+      : '';
+  return {
+    state: required(state),
+    district: required(district),
+    subDistrict: subDistrictError,
+    mandal: subDistrictError,
+    village: requireVillage ? required(village) : '',
+    pincode: pincodeError,
+  };
+}
+
 export function validatePincode(value) {
   const missing = required(value);
   if (missing) return missing;
