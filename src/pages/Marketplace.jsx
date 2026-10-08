@@ -1,0 +1,123 @@
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Send } from 'lucide-react';
+import MarketplaceFilters from '../components/marketplace/MarketplaceFilters';
+import MarketplaceCard from '../components/marketplace/MarketplaceCard';
+import Modal from '../components/common/Modal';
+import Button from '../components/common/Button';
+import Input from '../components/common/Input';
+import EmptyState from '../components/common/EmptyState';
+import { filterListings, marketplaceListings } from '../data/marketplace';
+import { usePortal } from '../context/PortalContext';
+import { useAuth } from '../context/AuthContext';
+import { usePageMeta } from '../utils/usePageMeta';
+
+const emptyFilters = {
+  mode: 'all',
+  search: '',
+  crop: '',
+  state: '',
+  district: '',
+  mandal: '',
+  quantity: '',
+  maxPrice: '',
+  verified: false,
+};
+
+export default function Marketplace() {
+  const [params] = useSearchParams();
+  const { sellListings, buyRequests, addInquiry } = usePortal();
+  const { user } = useAuth();
+  const [filters, setFilters] = useState({ ...emptyFilters, mode: params.get('mode') || 'all' });
+  const [active, setActive] = useState(null);
+  const [message, setMessage] = useState('I want to discuss this crop listing.');
+  const [sent, setSent] = useState(false);
+  usePageMeta('Agriculture Marketplace | AgriPortal', 'Buy and sell crops with verified farmers, sellers, and traders.');
+
+  const listings = useMemo(() => {
+    const userSell = sellListings.map((item) => ({ ...item, date: item.date || item.createdAt }));
+    const userBuy = buyRequests.map((item) => ({ ...item, date: item.date || item.createdAt }));
+    return filterListings([...userSell, ...userBuy, ...marketplaceListings], filters);
+  }, [sellListings, buyRequests, filters]);
+
+  function sendRequest() {
+    if (!user) return;
+    addInquiry({
+      userId: user.id,
+      listingId: active.id,
+      partyName: active.partyName,
+      crop: active.crop,
+      message,
+    });
+    setSent(true);
+  }
+
+  return (
+    <div className="soft-page">
+      <div className="wrap">
+        <header className="page-head">
+          <div>
+            <h1>Marketplace</h1>
+            <p>Buy crops from verified sellers or publish what you need.</p>
+          </div>
+        </header>
+        <div className="market-actions">
+          <Button to="/buyer/buy-crop" fullWidth>BUY CROPS</Button>
+          <Button to="/seller/sell-crop" variant="secondary" fullWidth>SELL CROPS</Button>
+        </div>
+        <div className="mode-tabs" role="tablist">
+          {[
+            ['all', 'All'],
+            ['sell', 'For Sale'],
+            ['buy', 'Requirements'],
+          ].map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={filters.mode === id} className={filters.mode === id ? 'is-active' : ''} onClick={() => setFilters({ ...filters, mode: id })}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <MarketplaceFilters filters={filters} onChange={setFilters} />
+        {listings.length === 0 ? (
+          <EmptyState title="No listings found" message="Adjust the crop, location, quantity, or price filters." />
+        ) : (
+          <div className="market-grid">
+            {listings.map((listing) => (
+              <MarketplaceCard
+                key={listing.id}
+                listing={listing}
+                onRequest={(item) => {
+                  setActive(item);
+                  setSent(false);
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+      <Modal
+        open={Boolean(active)}
+        title={active ? `${active.crop} · ${active.partyName}` : 'Listing'}
+        onClose={() => setActive(null)}
+      >
+        {active && (
+          <div className="stack">
+            <p>Demo contact: {active.contact}</p>
+            <p>
+              {active.location?.village}, {active.location?.district}
+            </p>
+            {sent ? (
+              <p className="success-text">Request saved on this device. No message was sent to a live phone number.</p>
+            ) : user ? (
+              <>
+                <Input label="Message" multiline rows={3} value={message} onChange={(event) => setMessage(event.target.value)} />
+                <Button icon={<Send size={16} />} onClick={sendRequest}>Send Request</Button>
+              </>
+            ) : (
+              <Button to={`/login?redirect=${encodeURIComponent('/marketplace')}`}>Login to send a request</Button>
+            )}
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}

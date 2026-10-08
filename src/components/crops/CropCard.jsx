@@ -1,0 +1,53 @@
+import { Leaf, Sprout } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import ProgressBar from '../common/ProgressBar';
+import Button from '../common/Button';
+import { cropProgress } from '../../data/crops';
+import { formatNumber } from '../../utils/formatters';
+import { useAuth } from '../../context/AuthContext';
+
+export default function CropCard({ crop }) {
+  const progress = cropProgress(crop);
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  function apply() {
+    const target = `/farmer/apply-crop?crop=${crop.id}`;
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent(target)}`);
+      return;
+    }
+    navigate(target);
+  }
+
+  return (
+    <article className="crop-card">
+      <img src={crop.image} alt={`${crop.name} crop`} loading="lazy" />
+      <div className="crop-card-body">
+        <h3>
+          <Leaf size={16} aria-hidden="true" /> {crop.name}
+        </h3>
+        <div className="metric-row">
+          <div className="metric metric-green">
+            <Sprout size={16} aria-hidden="true" />
+            <span>
+              <small>Acres to Cultivate</small>
+              <strong>{formatNumber(crop.targetAcres)}</strong>
+            </span>
+          </div>
+          <div className="metric metric-blue">
+            <Leaf size={16} aria-hidden="true" />
+            <span>
+              <small>Seeds Taken</small>
+              <strong>{formatNumber(crop.seedsTaken)}</strong>
+            </span>
+          </div>
+        </div>
+        <ProgressBar value={progress} label={`${crop.name} seed progress`} />
+        <Button fullWidth icon={<Leaf size={16} />} onClick={apply}>
+          Apply for {crop.name}
+        </Button>
+      </div>
+    </article>
+  );
+}

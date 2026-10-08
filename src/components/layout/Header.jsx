@@ -1,0 +1,116 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { ChevronDown, MapPin, Menu, UserRound } from 'lucide-react';
+import Logo from '../common/Logo';
+import MobileMenu from './MobileMenu';
+import LocationSelector from './LocationSelector';
+import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
+import { usePortal } from '../../context/PortalContext';
+import { dashboardPath } from '../../utils/formatters';
+
+const serviceLinks = [
+  { to: '/services', label: 'All services' },
+  { to: '/farmer/crops', label: 'Crop Cultivation' },
+  { to: '/buyer/buy-crop', label: 'Crop Buying' },
+  { to: '/seller/sell-crop', label: 'Crop Selling' },
+  { to: '/mandis', label: 'Mandi Information' },
+  { to: '/storage', label: 'Godown & Cold Storage' },
+  { to: '/farmer/cultivated-crops', label: 'Government Approvals' },
+];
+
+export default function Header() {
+  const { t } = useLanguage();
+  const { user } = useAuth();
+  const { location } = usePortal();
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const servicesRef = useRef(null);
+  const place = location.district || location.state || t('Location');
+
+  useEffect(() => {
+    function onPointer(event) {
+      if (!servicesRef.current?.contains(event.target)) setServicesOpen(false);
+    }
+    function onKey(event) {
+      if (event.key === 'Escape') setServicesOpen(false);
+    }
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <button
+          type="button"
+          className="icon-btn light menu-toggle"
+          aria-label={t('Open menu')}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(true)}
+        >
+          <Menu size={22} />
+        </button>
+
+        <Link to="/" className="brand-link" aria-label="AgriPortal home">
+          <Logo compact />
+        </Link>
+
+        <nav className="desktop-nav" aria-label="Primary">
+          <NavLink to="/" end>
+            {t('Home')}
+          </NavLink>
+          <NavLink to="/about">{t('About Us')}</NavLink>
+          <div className="nav-drop" ref={servicesRef}>
+            <button
+              type="button"
+              className="nav-drop-btn"
+              aria-expanded={servicesOpen}
+              aria-haspopup="true"
+              onClick={() => setServicesOpen((open) => !open)}
+            >
+              {t('Services')} <ChevronDown size={16} />
+            </button>
+            {servicesOpen && (
+              <div className="nav-menu" role="menu">
+                {serviceLinks.map((item) => (
+                  <Link key={item.to + item.label} to={item.to} role="menuitem" onClick={() => setServicesOpen(false)}>
+                    {t(item.label)}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+          <NavLink to="/marketplace">{t('Marketplace')}</NavLink>
+          <NavLink to="/contact">{t('Contact Us')}</NavLink>
+        </nav>
+
+        <div className="header-actions">
+          <button type="button" className="location-btn" onClick={() => setLocationOpen(true)}>
+            <MapPin size={18} />
+            <span>{place}</span>
+          </button>
+          {user ? (
+            <button type="button" className="account-btn" onClick={() => navigate(dashboardPath(user.role))}>
+              <UserRound size={18} />
+              <span>{user.firstName}</span>
+            </button>
+          ) : (
+            <Link to="/login" className="account-btn">
+              <UserRound size={18} />
+              <span>{t('Login / Register')}</span>
+            </Link>
+          )}
+        </div>
+      </div>
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <LocationSelector open={locationOpen} onClose={() => setLocationOpen(false)} />
+    </header>
+  );
+}
