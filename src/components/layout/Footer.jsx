@@ -44,6 +44,7 @@ export default function Footer() {
           <Link to="/buyer/buy-crop">{t('Crop Buying')}</Link>
           <Link to="/seller/sell-crop">{t('Crop Selling')}</Link>
           <Link to="/storage">{t('Storage Management')}</Link>
+          <Link to="/storage/register">{t('Register Warehouse')}</Link>
         </div>
         <div>
           <h2>{t('Support')}</h2>

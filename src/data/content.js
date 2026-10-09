@@ -21,7 +21,7 @@ export const serviceCatalog = [
   { id: 'buying', title: 'Crop Buying', text: 'Buyers publish quantity, crop, and location so verified sellers can respond.' },
   { id: 'selling', title: 'Crop Selling', text: 'Sellers register stock, unit, storage, and documents to reach the marketplace.' },
   { id: 'mandi', title: 'Mandi Services', text: 'Market yards publish opening time, traded crops, and indicative prices.' },
-  { id: 'storage', title: 'Storage Management', text: 'Godowns, warehouses, and cold stores show capacity, availability, and contact details.' },
+  { id: 'storage', title: 'Storage Management', text: 'Register a godown, warehouse, or cold store, and browse capacity, availability, and contact details.' },
   { id: 'assistance', title: 'Farmer Assistance', text: 'Helpline, help centre, and support requests are available in simple language.' },
   { id: 'marketplace', title: 'Marketplace', text: 'Buy and sell listings can be filtered by crop, place, quantity, price, and verification.' },
   { id: 'documents', title: 'Document Verification', text: 'Registration documents can be attached for later review. This prototype stores the file name only.' },

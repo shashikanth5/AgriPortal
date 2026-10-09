@@ -1,4 +1,4 @@
-import { Bell, Headphones, Home, ShoppingCart, Store, Users } from 'lucide-react';
+import { Bell, Headphones, Home, ShoppingCart, Store, Users, Warehouse } from 'lucide-react';
 import ProfileCard from '../components/dashboard/ProfileCard';
 import DashboardLocation from '../components/layout/DashboardLocation';
 import DashboardLink from '../components/dashboard/DashboardLink';
@@ -26,6 +26,7 @@ export default function BuyerDashboard() {
           <DashboardLink to="/" icon={Home}>Home</DashboardLink>
           <DashboardLink to="/buyer/buy-crop" icon={ShoppingCart}>Buyer Requirements</DashboardLink>
           <DashboardLink to="/marketplace?mode=sell" icon={Store}>Active Requests / Marketplace</DashboardLink>
+          <DashboardLink to="/storage/register" icon={Warehouse}>Register warehouse</DashboardLink>
           <DashboardLink to="/help" icon={Headphones}>Support</DashboardLink>
         </div>
         <section className="surface-card stack">

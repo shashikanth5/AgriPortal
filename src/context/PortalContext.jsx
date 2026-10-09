@@ -15,6 +15,7 @@ const defaultState = {
   sellListings: [],
   buyRequests: [],
   inquiries: [],
+  warehouses: [],
 };
 
 function readState() {
@@ -57,6 +58,12 @@ export function PortalProvider({ children }) {
     return record;
   }
 
+  function addWarehouse(entry) {
+    const record = { id: createId('WHR'), createdAt: new Date().toISOString(), ...entry };
+    setState((current) => ({ ...current, warehouses: [record, ...(current.warehouses || [])] }));
+    return record;
+  }
+
   function addInquiry(entry) {
     const record = { id: createId('INQ'), createdAt: new Date().toISOString(), ...entry };
     setState((current) => ({ ...current, inquiries: [record, ...current.inquiries] }));
@@ -64,7 +71,7 @@ export function PortalProvider({ children }) {
   }
 
   return (
-    <PortalContext.Provider value={{ ...state, setLocation, addApplication, addSellListing, addBuyRequest, addInquiry }}>
+    <PortalContext.Provider value={{ ...state, setLocation, addApplication, addSellListing, addBuyRequest, addInquiry, addWarehouse }}>
       {children}
     </PortalContext.Provider>
   );

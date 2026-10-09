@@ -26,6 +26,7 @@ export default function FarmerDashboard() {
           <DashboardLink to="/farmer/cultivated-crops" icon={ClipboardList}>Already cultivated crops list</DashboardLink>
           <DashboardLink to="/mandis" icon={Store}>Mandis list</DashboardLink>
           <DashboardLink to="/storage" icon={Warehouse}>Godown & Cold Storage list</DashboardLink>
+          <DashboardLink to="/storage/register" icon={Warehouse}>Register warehouse</DashboardLink>
         </div>
 
         <section className="trade-section">

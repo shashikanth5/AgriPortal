@@ -1,24 +1,28 @@
 import { useMemo, useState } from 'react';
 import { MapPin, Phone, Thermometer, Warehouse } from 'lucide-react';
 import Select from '../components/common/Select';
+import Button from '../components/common/Button';
 import LocationSelector from '../components/layout/LocationSelector';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import EmptyState from '../components/common/EmptyState';
 import { availabilityOptions, storageFacilities, storageTypes } from '../data/storage';
 import { emptyLocation, formatLocation, samePlace } from '../data/locations';
+import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
 
 const tone = { Available: 'success', Limited: 'warning', Full: 'danger' };
 
 export default function Storage() {
+  const { warehouses = [] } = usePortal();
   const [filters, setFilters] = useState({ location: { ...emptyLocation }, type: '', availability: '' });
   const [active, setActive] = useState(null);
   usePageMeta('Godown & Cold Storage | AgriPortal', 'Find godowns, warehouses, and cold storage with capacity and contact details.');
 
+  const facilities = useMemo(() => [...warehouses, ...storageFacilities], [warehouses]);
   const results = useMemo(
     () =>
-      storageFacilities.filter((facility) => {
+      facilities.filter((facility) => {
         if (!samePlace(facility.location, filters.location, 'state')) return false;
         if (!samePlace(facility.location, filters.location, 'district')) return false;
         if (!samePlace(facility.location, filters.location, 'subDistrict')) return false;
@@ -26,17 +30,18 @@ export default function Storage() {
         if (filters.availability && facility.availability !== filters.availability) return false;
         return true;
       }),
-    [filters],
+    [facilities, filters],
   );
 
   return (
     <div className="soft-page">
       <div className="wrap">
-        <header className="page-head">
+        <header className="page-head is-split">
           <div>
             <h1>Godown & Cold Storage</h1>
             <p>Warehouse, godown, and cold storage capacity near agricultural markets.</p>
           </div>
+          <Button to="/storage/register">Register warehouse</Button>
         </header>
         <div className="filter-panel">
           <LocationSelector
@@ -65,7 +70,8 @@ export default function Storage() {
                 </div>
                 <p className="muted">{facility.type}</p>
                 <p>
-                  <MapPin size={16} /> {facility.location.district}, {facility.location.state} · {facility.distanceKm} km
+                  <MapPin size={16} /> {facility.location.districtName || facility.location.district}, {facility.location.stateName || facility.location.state}
+                  {facility.distanceKm != null ? ` · ${facility.distanceKm} km` : ''}
                 </p>
                 <p>Capacity {facility.capacity}</p>
                 <p>Available {facility.available}</p>
@@ -93,7 +99,7 @@ export default function Storage() {
             <p>
               <Phone size={16} /> {active.contact}
             </p>
-            <p>Distance: {active.distanceKm} km</p>
+            <p>Distance: {active.distanceKm != null ? `${active.distanceKm} km` : 'Not recorded'}</p>
           </div>
         )}
       </Modal>

@@ -25,6 +25,7 @@ const items = [
   { to: '/farmer/cultivated-crops', label: 'Cultivated Crops', icon: ClipboardList },
   { to: '/mandis', label: 'Mandi List', icon: Store },
   { to: '/storage', label: 'Godown & Cold Storage', icon: Warehouse },
+  { to: '/storage/register', label: 'Register Warehouse', icon: Warehouse },
   { to: '/marketplace', label: 'Marketplace', icon: Tag },
   { to: '/buyer/buy-crop', label: 'Buy Crops', icon: ShoppingCart },
   { to: '/seller/sell-crop', label: 'Sell Crops', icon: Tag },

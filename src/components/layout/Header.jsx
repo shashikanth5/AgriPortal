@@ -16,6 +16,7 @@ const serviceLinks = [
   { to: '/seller/sell-crop', label: 'Crop Selling' },
   { to: '/mandis', label: 'Mandi Information' },
   { to: '/storage', label: 'Godown & Cold Storage' },
+  { to: '/storage/register', label: 'Register Warehouse' },
   { to: '/farmer/cultivated-crops', label: 'Government Approvals' },
 ];
 

@@ -27,6 +27,7 @@ const SellerDashboard = lazy(() => import('./pages/SellerDashboard'));
 const SellCrop = lazy(() => import('./pages/SellCrop'));
 const BuyerDashboard = lazy(() => import('./pages/BuyerDashboard'));
 const BuyCrop = lazy(() => import('./pages/BuyCrop'));
+const RegisterWarehouse = lazy(() => import('./pages/RegisterWarehouse'));
 const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="seller/sell-crop" element={<SellCrop />} />
           <Route path="buyer/dashboard" element={<BuyerDashboard />} />
           <Route path="buyer/buy-crop" element={<BuyCrop />} />
+          <Route path="storage/register" element={<RegisterWarehouse />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
