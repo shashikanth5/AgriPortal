@@ -454,7 +454,7 @@ textarea.control { min-height: 120px; resize: vertical; }
 }
 .profile-card h2 { margin: 0; }
 .profile-card p { color: var(--muted); text-transform: capitalize; }
-.dashboard-wrap { width: min(860px, calc(100% - 32px)); margin: 28px auto 0; display: grid; gap: 16px; }
+.dashboard-wrap { width: min(860px, calc(100% - 32px)); margin: 28px auto 48px; display: grid; gap: 16px; }
 .dash-list { display: grid; gap: 10px; }
 .dash-link {
   display: flex;
@@ -846,6 +846,25 @@ textarea.control { min-height: 120px; resize: vertical; }
 .prose h1 { color: var(--green-dark); }
 .prose section { display: grid; gap: 8px; }
 .prose ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.about-page { display: grid; gap: 20px; padding-bottom: 8px; }
+.about-page .page-head { padding-bottom: 0; }
+.about-page .lede { max-width: 68ch; }
+.about-banner { width: 100%; height: 280px; object-fit: cover; border-radius: 16px; }
+.about-grid { display: grid; gap: 16px; }
+.about-card, .about-split {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.about-card img, .about-split img { width: 100%; height: 200px; object-fit: cover; object-position: center 30%; display: block; }
+.about-card.is-wide img { height: auto; aspect-ratio: 16 / 9; object-position: center center; }
+.about-card div, .about-split div { padding: 16px 18px 18px; display: grid; gap: 8px; }
+.about-card h2, .about-split h2 { margin: 0; color: var(--green-dark); }
+.about-card p, .about-split li { color: var(--text); }
+.about-card ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.about-card li { color: var(--text); }
 .contact-page { display: grid; gap: 8px; }
 .contact-page .page-head { padding-bottom: 8px; }
 .contact-channels { display: grid; gap: 12px; }
@@ -939,6 +958,8 @@ textarea.control { min-height: 120px; resize: vertical; }
   .filter-grid { grid-template-columns: repeat(2, 1fr); }
   .feature-strip { grid-template-columns: repeat(2, 1fr); }
   .contact-channels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about-grid { grid-template-columns: 1fr 1fr; }
+  .about-banner { height: 360px; }
   .contact-layout, .detail-layout { grid-template-columns: 1.2fr 0.8fr; align-items: start; }
   .contact-fields { grid-template-columns: 1fr 1fr; }
   .contact-fields .is-wide { grid-column: 1 / -1; }
