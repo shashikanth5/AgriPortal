@@ -122,6 +122,7 @@ export default function SellCrop() {
   if (done) {
     return (
       <SuccessScreen
+        image="/images/services/service-selling.jpg"
         number={done.id}
         viewTo="/marketplace"
         viewLabel="View Listing"
@@ -163,6 +164,7 @@ export default function SellCrop() {
   return (
     <MultiStepForm
       step={step}
+      image="/images/services/service-selling.jpg"
       title="Crop Selling"
       subtitle="Register your crop and connect with buyers"
       onSubmit={step === 2 ? submit : (event) => event.preventDefault()}

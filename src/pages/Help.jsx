@@ -7,7 +7,7 @@ export default function Help() {
   usePageMeta('Help Center | AgriPortal', 'Farmer assistance and answers about the AgriPortal prototype.');
 
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/home/trust-friendly.jpg")' }}>
       <div className="wrap page-narrow">
         <header className="page-head">
           <div>

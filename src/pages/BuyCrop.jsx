@@ -115,6 +115,7 @@ export default function BuyCrop() {
   if (done) {
     return (
       <SuccessScreen
+        image="/images/services/service-buying.jpg"
         number={done.id}
         message="Your buying requirement has been submitted successfully and is pending verification."
         viewTo="/buyer/dashboard"
@@ -156,6 +157,7 @@ export default function BuyCrop() {
   return (
     <MultiStepForm
       step={step}
+      image="/images/services/service-buying.jpg"
       title="Crop Buying"
       subtitle="Register what you need and connect with sellers"
       onSubmit={step === 2 ? submit : (event) => event.preventDefault()}

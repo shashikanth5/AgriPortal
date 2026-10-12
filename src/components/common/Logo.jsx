@@ -1,15 +1,7 @@
-import { Leaf } from 'lucide-react';
-
-export default function Logo({ variant = 'light', subtitle = true, compact = false }) {
+export default function Logo({ compact = false }) {
   return (
-    <span className={`logo logo-${variant} ${compact ? 'is-compact' : ''}`}>
-      <span className="logo-mark" aria-hidden="true">
-        <Leaf size={22} />
-      </span>
-      <span className="logo-copy">
-        <span className="logo-name">AgriPortal</span>
-        {subtitle && <span className="logo-sub">Agriculture Services Portal</span>}
-      </span>
+    <span className={`logo ${compact ? 'is-compact' : ''}`}>
+      <img className="logo-image" src="/images/logo-agriportal.png?v=2" alt="AgriPortal Agriculture Services Portal" />
     </span>
   );
 }

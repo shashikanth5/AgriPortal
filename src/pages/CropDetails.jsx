@@ -20,7 +20,7 @@ export default function CropDetails() {
 
   if (!crop) {
     return (
-      <div className="soft-page wrap page-narrow">
+      <div className="soft-page form-scene wrap page-narrow" style={{ '--form-photo': 'url("/images/services/service-approvals.jpg")' }}>
         <h1>Crop not found</h1>
         <Link to="/farmer/cultivated-crops">Back to cultivated crops</Link>
       </div>
@@ -28,7 +28,7 @@ export default function CropDetails() {
   }
 
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-approvals.jpg")' }}>
       <article className="wrap detail-layout">
         <img src={crop.image} alt={`${crop.name}`} />
         <div className="surface-card stack">

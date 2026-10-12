@@ -34,7 +34,7 @@ export default function Storage() {
   );
 
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-storage.jpg")' }}>
       <div className="wrap">
         <header className="page-head is-split">
           <div>

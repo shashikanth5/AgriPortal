@@ -52,7 +52,7 @@ export default function Marketplace() {
   }
 
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/steps/step-trade.jpg")' }}>
       <div className="wrap">
         <header className="page-head">
           <div>

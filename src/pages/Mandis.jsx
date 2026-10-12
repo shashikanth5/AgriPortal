@@ -36,7 +36,7 @@ export default function Mandis() {
   );
 
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-mandi.jpg")' }}>
       <div className="wrap">
         <header className="page-head">
           <div>

@@ -10,7 +10,7 @@ export default function CropList() {
   usePageMeta('Apply for Crop Cultivation | AgriPortal', 'Choose a crop and apply for cultivation on AgriPortal.');
 
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-cultivation.jpg")' }}>
       <div className="wrap page-narrow">
         <header className="center-head">
           <p className="leaf-row" aria-hidden="true"><span /><i /><span /></p>

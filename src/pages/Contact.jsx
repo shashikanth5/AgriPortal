@@ -32,7 +32,7 @@ export default function Contact() {
   }
 
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/fields.jpg")' }}>
       <div className="wrap contact-page">
         <header className="page-head">
           <div>

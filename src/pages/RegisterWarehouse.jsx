@@ -127,6 +127,7 @@ export default function RegisterWarehouse() {
   if (done) {
     return (
       <SuccessScreen
+        image="/images/services/service-storage.jpg"
         title="Warehouse Registered Successfully"
         number={done.id}
         message="Your warehouse registration has been saved and is pending verification."
@@ -170,6 +171,7 @@ export default function RegisterWarehouse() {
   return (
     <MultiStepForm
       step={step}
+      image="/images/services/service-storage.jpg"
       title="Warehouse Registration"
       subtitle="Register a godown, warehouse, or cold storage facility"
       onSubmit={step === 2 ? submit : (event) => event.preventDefault()}

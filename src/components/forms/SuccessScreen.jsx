@@ -9,9 +9,10 @@ export default function SuccessScreen({
   viewTo,
   viewLabel = 'View Application',
   dashboardTo,
+  image = '/images/fields.jpg',
 }) {
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': `url("${image}")` }}>
       <div className="form-page">
         <section className="success-panel">
           <span className="success-mark" aria-hidden="true">

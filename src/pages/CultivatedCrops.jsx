@@ -8,7 +8,7 @@ export default function CultivatedCrops() {
   usePageMeta('Cultivated Crop List | AgriPortal', 'Track cultivated crops and government approval acres.');
 
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-approvals.jpg")' }}>
       <div className="wrap page-narrow">
         <header className="center-head">
           <h1>Cultivated Crop List</h1>

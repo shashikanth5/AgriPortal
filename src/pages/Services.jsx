@@ -18,7 +18,7 @@ export default function Services() {
   usePageMeta('Agriculture Services | AgriPortal', 'Crop cultivation, approvals, buying, selling, mandi, storage, and document services.');
 
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/hero-farm.jpg")' }}>
       <div className="wrap">
         <header className="page-head">
           <div>
@@ -29,9 +29,12 @@ export default function Services() {
         <div className="service-grid">
           {serviceCatalog.map((service) => (
             <article key={service.id} id={service.id} className="service-tile">
-              <h2>{service.title}</h2>
-              <p>{service.text}</p>
-              <Link to={links[service.id]}>Open service</Link>
+              <img src={service.image} alt="" />
+              <div>
+                <h2>{service.title}</h2>
+                <p>{service.text}</p>
+                <Link to={links[service.id]}>Open service</Link>
+              </div>
             </article>
           ))}
         </div>

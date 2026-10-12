@@ -10,12 +10,13 @@ export default function MultiStepForm({
   steps = defaultSteps,
   title,
   subtitle,
+  image = '/images/fields.jpg',
   onSubmit,
   summary,
   children,
 }) {
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': `url("${image}")` }}>
       <div className="form-page">
         <header className="form-page-head">
           <h1>{title}</h1>

@@ -105,6 +105,7 @@ export default function Register() {
     return (
       <SuccessScreen
         title="Account Created Successfully"
+        image="/images/steps/step-register.jpg"
         message="Your account is ready. You can complete cultivation, buying, or selling from your dashboard."
         note="This prototype stores the account on this device only."
         viewTo="/profile"
@@ -138,6 +139,7 @@ export default function Register() {
     <MultiStepForm
       step={step}
       steps={steps}
+      image="/images/steps/step-register.jpg"
       title="Registration"
       subtitle="Create your account to get started"
       onSubmit={step === 2 ? submit : (event) => event.preventDefault()}

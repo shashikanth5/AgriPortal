@@ -13,7 +13,7 @@ export default function CropPreview() {
 
   if (!crop) {
     return (
-      <div className="soft-page wrap page-narrow">
+      <div className="soft-page form-scene wrap page-narrow" style={{ '--form-photo': 'url("/images/services/service-cultivation.jpg")' }}>
         <h1>Crop not found</h1>
         <Link to="/farmer/crops">Back to crop list</Link>
       </div>
@@ -21,7 +21,7 @@ export default function CropPreview() {
   }
 
   return (
-    <div className="soft-page">
+    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-cultivation.jpg")' }}>
       <article className="wrap detail-layout">
         <img src={crop.image} alt={`${crop.name} field`} />
         <div className="surface-card stack">

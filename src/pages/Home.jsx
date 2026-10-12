@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  BadgeCheck,
   ShieldCheck,
   ShoppingCart,
   Sprout,
@@ -65,16 +64,19 @@ export default function Home() {
           <h2>{t('Services')}</h2>
           <p>Choose a service and continue. Records in this prototype stay on your device.</p>
         </div>
-        <div className="service-grid">
+        <div className="home-services">
           {homeServices.map((service) => {
             const Icon = icons[service.icon];
             return (
-              <Link key={service.id} to={service.to} className="service-tile">
-                <span>
-                  <Icon size={22} />
-                </span>
-                <h3>{t(service.title)}</h3>
-                <p>{service.text}</p>
+              <Link key={service.id} to={service.to} className="home-service">
+                <img src={service.image} alt="" />
+                <div>
+                  <span>
+                    <Icon size={20} />
+                  </span>
+                  <h3>{t(service.title)}</h3>
+                  <p>{service.text}</p>
+                </div>
               </Link>
             );
           })}
@@ -85,8 +87,11 @@ export default function Home() {
         <div className="wrap stats-grid">
           {portalStats.map((stat) => (
             <article key={stat.id}>
-              <strong>{formatNumber(stat.value)}</strong>
-              <span>{stat.label}</span>
+              <img src={stat.image} alt="" />
+              <div>
+                <strong>{formatNumber(stat.value)}</strong>
+                <span>{stat.label}</span>
+              </div>
             </article>
           ))}
         </div>
@@ -104,12 +109,15 @@ export default function Home() {
           <ol className="how-steps">
             {howItWorks.map((item) => (
               <li key={item.step}>
-                <div className="how-marker" aria-hidden="true">
-                  <span>{item.step}</span>
-                </div>
                 <article>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
+                  <img src={item.image} alt="" />
+                  <div className="how-marker" aria-hidden="true">
+                    <span>{item.step}</span>
+                  </div>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
+                  </div>
                 </article>
               </li>
             ))}
@@ -139,9 +147,11 @@ export default function Home() {
         <div className="trust-grid">
           {trustPoints.map((point) => (
             <article key={point.title} className="trust-card">
-              <BadgeCheck size={22} />
-              <h3>{point.title}</h3>
-              <p>{point.text}</p>
+              <img src={point.image} alt="" />
+              <div>
+                <h3>{point.title}</h3>
+                <p>{point.text}</p>
+              </div>
             </article>
           ))}
         </div>

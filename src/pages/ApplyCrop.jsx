@@ -109,6 +109,7 @@ export default function ApplyCrop() {
   if (done) {
     return (
       <SuccessScreen
+        image="/images/services/service-cultivation.jpg"
         number={done.id}
         viewTo="/farmer/dashboard"
         dashboardTo="/farmer/dashboard"
@@ -146,6 +147,7 @@ export default function ApplyCrop() {
   return (
     <MultiStepForm
       step={step}
+      image="/images/services/service-cultivation.jpg"
       title="Crop Cultivation Application"
       subtitle="Apply to cultivate your selected crop"
       onSubmit={step === 2 ? submit : (event) => event.preventDefault()}
