@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Clock, MapPin, Phone, Search } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
@@ -10,14 +11,40 @@ import { crops } from '../data/crops';
 import { emptyLocation, formatLocation, samePlace } from '../data/locations';
 import { formatInr } from '../utils/formatters';
 import { usePageMeta } from '../utils/usePageMeta';
+import { useAuth } from '../context/AuthContext';
 import EmptyState from '../components/common/EmptyState';
 
 const statusTone = { Open: 'success', Auction: 'info', Closed: 'danger' };
 
 export default function Mandis() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const [filters, setFilters] = useState({ search: '', crop: '', location: { ...emptyLocation } });
   const [active, setActive] = useState(null);
   usePageMeta('Mandi List | AgriPortal', 'Search agricultural market yards, opening times, and indicative crop prices.');
+
+  useEffect(() => {
+    if (!user) return;
+    const selected = mandis.find((mandi) => mandi.id === params.get('mandi'));
+    if (selected) setActive(selected);
+  }, [user, params]);
+
+  function openMandi(mandi) {
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent(`/mandis?mandi=${mandi.id}`)}`);
+      return;
+    }
+    setActive(mandi);
+  }
+
+  function closeMandi() {
+    setActive(null);
+    if (!params.get('mandi')) return;
+    const next = new URLSearchParams(params);
+    next.delete('mandi');
+    setParams(next, { replace: true });
+  }
 
   const results = useMemo(
     () =>
@@ -64,35 +91,53 @@ export default function Mandis() {
         ) : (
           <div className="card-grid">
             {results.map((mandi) => (
-              <article key={mandi.id} className="info-card">
-                <div className="split-line">
-                  <h2>{mandi.name}</h2>
+              <article key={mandi.id} className="mandi-card">
+                <div className="mandi-photo">
+                  <img src="/images/services/service-mandi.jpg" alt="" />
                   <Badge tone={statusTone[mandi.status]}>{mandi.status}</Badge>
                 </div>
-                <p>
-                  <MapPin size={16} /> {mandi.location.district}, {mandi.location.state}
-                </p>
-                <p>
-                  <Clock size={16} /> Opens {mandi.openingTime} · {mandi.distanceKm} km
-                </p>
-                <ul className="price-list">
-                  {mandi.crops.map((crop) => (
-                    <li key={crop.name}>
-                      <span>{crop.name}</span>
-                      <strong>{formatInr(crop.price)} / Quintal</strong>
-                    </li>
-                  ))}
-                </ul>
-                <button type="button" className="btn btn-primary" onClick={() => setActive(mandi)}>
-                  View mandi
-                </button>
+                <div className="mandi-body">
+                  <h2>{mandi.name}</h2>
+                  <p className="muted">
+                    <MapPin size={16} /> {mandi.location.district}, {mandi.location.state}
+                  </p>
+                  <div className="storage-metrics">
+                    <div className="metric metric-green">
+                      <Clock size={16} />
+                      <span>
+                        <small>Opens</small>
+                        <strong>{mandi.openingTime}</strong>
+                      </span>
+                    </div>
+                    <div className="metric metric-blue">
+                      <span>
+                        <small>Distance</small>
+                        <strong>{mandi.distanceKm} km</strong>
+                      </span>
+                    </div>
+                  </div>
+                  <ul className="mandi-prices">
+                    {mandi.crops.map((crop) => (
+                      <li key={crop.name}>
+                        <img src={crops.find((item) => item.name === crop.name)?.image || '/images/crops/paddy.jpg'} alt="" />
+                        <span>
+                          <strong>{crop.name}</strong>
+                          <small>{formatInr(crop.price)} / Quintal</small>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <button type="button" className="btn btn-primary" onClick={() => openMandi(mandi)}>
+                    View mandi
+                  </button>
+                </div>
               </article>
             ))}
           </div>
         )}
       </div>
-      <Modal open={Boolean(active)} title={active?.name || 'Mandi'} onClose={() => setActive(null)}>
-        {active && (
+      <Modal open={Boolean(user && active)} title={active?.name || 'Mandi'} onClose={closeMandi}>
+        {user && active && (
           <div className="stack">
             <p>{formatLocation(active.location)}</p>
             <p>

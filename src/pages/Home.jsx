@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   ShieldCheck,
   ShoppingCart,
@@ -8,15 +7,15 @@ import {
   Users,
   Warehouse,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/common/Button';
 import MarketplaceCard from '../components/marketplace/MarketplaceCard';
 import { usePageMeta } from '../utils/usePageMeta';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { homeServices, howItWorks, portalStats, trustPoints } from '../data/content';
 import { marketplaceListings } from '../data/marketplace';
 import { formatNumber } from '../utils/formatters';
-import Modal from '../components/common/Modal';
 
 const icons = {
   sprout: Sprout,
@@ -29,7 +28,8 @@ const icons = {
 
 export default function Home() {
   const { t } = useLanguage();
-  const [active, setActive] = useState(null);
+  const { user } = useAuth();
+  const navigate = useNavigate();
   usePageMeta(
     'AgriPortal | Agriculture Services Portal',
     'Empowering Farmers. Connecting Markets. Growing India. A government-style portal for crop cultivation, mandis, buyers, sellers and storage.',
@@ -133,7 +133,14 @@ export default function Home() {
           </div>
           <div className="market-grid">
             {marketplaceListings.slice(0, 4).map((listing) => (
-              <MarketplaceCard key={listing.id} listing={listing} onRequest={setActive} />
+              <MarketplaceCard
+                key={listing.id}
+                listing={listing}
+                onRequest={(item) => {
+                  const target = `/marketplace?listing=${item.id}`;
+                  navigate(user ? target : `/login?redirect=${encodeURIComponent(target)}`);
+                }}
+              />
             ))}
           </div>
         </div>
@@ -172,21 +179,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <Modal open={Boolean(active)} title="Listing contact" onClose={() => setActive(null)}>
-        {active && (
-          <>
-            <p>
-              <strong>{active.partyName}</strong> · {active.crop}
-            </p>
-            <p>Demo contact: {active.contact}</p>
-            <p className="field-hint">This prototype does not place a phone call or send a message to a real trader.</p>
-            <Button to="/marketplace" onClick={() => setActive(null)}>
-              Open marketplace
-            </Button>
-          </>
-        )}
-      </Modal>
     </div>
   );
 }

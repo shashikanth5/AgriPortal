@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Send } from 'lucide-react';
 import MarketplaceFilters from '../components/marketplace/MarketplaceFilters';
 import MarketplaceCard from '../components/marketplace/MarketplaceCard';
@@ -24,7 +24,9 @@ const emptyFilters = {
 };
 
 export default function Marketplace() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { sellListings, buyRequests, addInquiry } = usePortal();
   const { user } = useAuth();
   const [filters, setFilters] = useState({ ...emptyFilters, mode: params.get('mode') || 'all' });
@@ -38,6 +40,33 @@ export default function Marketplace() {
     const userBuy = buyRequests.map((item) => ({ ...item, date: item.date || item.createdAt }));
     return filterListings([...userSell, ...userBuy, ...marketplaceListings], filters);
   }, [sellListings, buyRequests, filters]);
+
+  useEffect(() => {
+    if (!user) return;
+    const id = params.get('listing');
+    if (!id) return;
+    const selected = [...sellListings, ...buyRequests, ...marketplaceListings].find((item) => item.id === id);
+    if (!selected) return;
+    setActive(selected);
+    setSent(false);
+  }, [user, params, sellListings, buyRequests]);
+
+  function openListing(item) {
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent(`${location.pathname}?listing=${item.id}`)}`);
+      return;
+    }
+    setActive(item);
+    setSent(false);
+  }
+
+  function closeListing() {
+    setActive(null);
+    if (!params.get('listing')) return;
+    const next = new URLSearchParams(params);
+    next.delete('listing');
+    setParams(next, { replace: true });
+  }
 
   function sendRequest() {
     if (!user) return;
@@ -84,21 +113,18 @@ export default function Marketplace() {
               <MarketplaceCard
                 key={listing.id}
                 listing={listing}
-                onRequest={(item) => {
-                  setActive(item);
-                  setSent(false);
-                }}
+                onRequest={openListing}
               />
             ))}
           </div>
         )}
       </div>
       <Modal
-        open={Boolean(active)}
+        open={Boolean(user && active)}
         title={active ? `${active.crop} · ${active.partyName}` : 'Listing'}
-        onClose={() => setActive(null)}
+        onClose={closeListing}
       >
-        {active && (
+        {user && active && (
           <div className="stack">
             <p>Demo contact: {active.contact}</p>
             <p>
@@ -106,13 +132,11 @@ export default function Marketplace() {
             </p>
             {sent ? (
               <p className="success-text">Request saved on this device. No message was sent to a live phone number.</p>
-            ) : user ? (
+            ) : (
               <>
                 <Input label="Message" multiline rows={3} value={message} onChange={(event) => setMessage(event.target.value)} />
                 <Button icon={<Send size={16} />} onClick={sendRequest}>Send Request</Button>
               </>
-            ) : (
-              <Button to={`/login?redirect=${encodeURIComponent('/marketplace')}`}>Login to send a request</Button>
             )}
           </div>
         )}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock, ShieldCheck } from 'lucide-react';
 import Input from './Input';
 import Button from './Button';
@@ -10,10 +10,19 @@ export default function OtpField({ mobile, contact, value, onChange, verified, o
   const { t } = useLanguage();
   const [localError, setLocalError] = useState('');
   const [sent, setSent] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(0);
+
+  useEffect(() => {
+    if (secondsLeft <= 0) return undefined;
+    const timer = setTimeout(() => setSecondsLeft((current) => current - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [secondsLeft]);
 
   async function requestCode() {
+    if (secondsLeft > 0) return;
     const result = await sendOtp(mobile);
     setSent(true);
+    if (result.ok) setSecondsLeft(30);
     setLocalError(result.ok ? '' : result.message);
   }
 
@@ -38,8 +47,10 @@ export default function OtpField({ mobile, contact, value, onChange, verified, o
     <div className="otp-block">
       <div className="otp-row">
         {contact}
-        <Button type="button" variant="outline" onClick={requestCode}>
-          {t('Send OTP')}
+        <Button type="button" variant="outline" onClick={requestCode} disabled={secondsLeft > 0}>
+          {secondsLeft > 0
+            ? `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`
+            : t(sent ? 'Resend OTP' : 'Send OTP')}
         </Button>
       </div>
       {sent && !verified && (
