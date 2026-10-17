@@ -44,10 +44,10 @@ export default function Home() {
           <p className="eyebrow">
             <ShieldCheck size={16} /> Government-style agriculture services portal prototype
           </p>
-          <h1>{t('Empowering Farmers. Connecting Markets. Growing India.')}</h1>
-          <p className="lede">
-            One platform for crop cultivation, government approvals, agricultural markets, buyers, sellers and storage services.
-          </p>
+          <h1>
+            <span>{t('Empowering Farmers. Connecting Markets.')}</span>
+            <span>{t('Growing India.')}</span>
+          </h1>
           <div className="hero-cta">
             <Button to="/farmer/crops" icon={<Sprout size={18} />}>
               {t('Apply for Crop Cultivation')}
@@ -61,7 +61,7 @@ export default function Home() {
 
       <section className="section wrap">
         <div className="section-head">
-          <h2>{t('Services')}</h2>
+          <h2 className="section-title">{t('Services')}</h2>
           <p>Choose a service and continue. Records in this prototype stay on your device.</p>
         </div>
         <div className="home-services">
@@ -102,7 +102,7 @@ export default function Home() {
         <div className="wrap">
           <div className="section-head">
             <div>
-              <h2>How It Works</h2>
+              <h2 className="section-title">How It Works</h2>
               <p>Five steps from creating an account to completing a trade.</p>
             </div>
           </div>
@@ -111,10 +111,8 @@ export default function Home() {
               <li key={item.step}>
                 <article>
                   <img src={item.image} alt="" />
-                  <div className="how-marker" aria-hidden="true">
-                    <span>{item.step}</span>
-                  </div>
                   <div>
+                    <p className="how-step">Step {item.step}</p>
                     <h3>{item.title}</h3>
                     <p>{item.text}</p>
                   </div>
@@ -128,10 +126,10 @@ export default function Home() {
       <section className="section section-soft">
         <div className="wrap">
           <div className="section-head">
-            <h2>Latest crop listings</h2>
+            <h2 className="section-title">Latest crop listings</h2>
             <Link to="/marketplace">View marketplace</Link>
           </div>
-          <div className="market-grid">
+          <div className="market-grid home-listings">
             {marketplaceListings.slice(0, 4).map((listing) => (
               <MarketplaceCard
                 key={listing.id}
@@ -148,7 +146,7 @@ export default function Home() {
 
       <section className="section wrap">
         <div className="section-head">
-          <h2>Government services</h2>
+          <h2 className="section-title">Government services</h2>
           <p>Cultivation, markets, storage, and farmer assistance in one portal.</p>
         </div>
         <div className="trust-grid">

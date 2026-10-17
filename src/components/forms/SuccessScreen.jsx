@@ -16,7 +16,7 @@ export default function SuccessScreen({
       <div className="form-page">
         <section className="success-panel">
           <span className="success-mark" aria-hidden="true">
-            <BadgeCheck size={36} />
+            <BadgeCheck size={88} strokeWidth={1.75} />
           </span>
           <h1>{title}</h1>
           {number && (

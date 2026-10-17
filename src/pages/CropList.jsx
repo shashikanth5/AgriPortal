@@ -12,10 +12,12 @@ export default function CropList() {
   return (
     <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-cultivation.jpg")' }}>
       <div className="wrap page-narrow">
-        <header className="center-head">
-          <p className="leaf-row" aria-hidden="true"><span /><i /><span /></p>
-          <h1>Apply Here</h1>
-          <p>To Cultivate the Crop</p>
+        <header className="apply-head">
+          <div className="apply-title">
+            <p className="leaf-row" aria-hidden="true"><span /><i /><span /></p>
+            <h1>Apply Here</h1>
+            <p>To Cultivate the Crop</p>
+          </div>
           <p className="location-chip">
             <MapPin size={16} /> {formatLocation(location) || 'Select a location from the header'}
           </p>

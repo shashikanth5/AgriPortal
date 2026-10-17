@@ -9,7 +9,7 @@ export default function MarketplaceCard({ listing, onRequest }) {
   return (
     <article className="market-card">
       <img src={crop?.image || '/images/crops/paddy.jpg'} alt="" loading="lazy" />
-      <div>
+      <div className="market-card-body">
         <div className="market-card-top">
           <Badge tone={listing.type === 'sell' ? 'success' : 'info'}>{listing.type === 'sell' ? 'For sale' : 'Requirement'}</Badge>
           {listing.verified && (
@@ -29,7 +29,7 @@ export default function MarketplaceCard({ listing, onRequest }) {
         <p className="muted">
           {listing.partyName} · {formatDate(listing.date || listing.createdAt)}
         </p>
-        <Button variant="primary" onClick={() => onRequest(listing)}>
+        <Button className="market-action" variant="primary" onClick={() => onRequest(listing)}>
           {listing.type === 'sell' ? 'Contact Seller' : 'Send Request'}
         </Button>
       </div>
