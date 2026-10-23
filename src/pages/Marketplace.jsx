@@ -12,6 +12,7 @@ import { emptyLocation } from '../data/locations';
 import { usePortal } from '../context/PortalContext';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../utils/usePageMeta';
+import ListingBanner from '../components/layout/ListingBanner';
 
 const emptyFilters = {
   mode: 'all',
@@ -81,14 +82,9 @@ export default function Marketplace() {
   }
 
   return (
-    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/steps/step-trade.jpg")' }}>
+    <div className="soft-page listing-page">
       <div className="wrap">
-        <header className="page-head">
-          <div>
-            <h1>Marketplace</h1>
-            <p>Buy crops from verified sellers or publish what you need.</p>
-          </div>
-        </header>
+        <ListingBanner title="Marketplace" subtitle="Buy crops from verified sellers or publish what you need." decorate />
         <div className="market-actions">
           <Button to="/buyer/buy-crop" fullWidth>BUY CROPS</Button>
           <Button to="/seller/sell-crop" variant="secondary" fullWidth>SELL CROPS</Button>
@@ -108,7 +104,7 @@ export default function Marketplace() {
         {listings.length === 0 ? (
           <EmptyState title="No listings found" message="Adjust the crop, location, quantity, or price filters." />
         ) : (
-          <div className="market-grid">
+          <div className="market-grid listing-grid">
             {listings.map((listing) => (
               <MarketplaceCard
                 key={listing.id}

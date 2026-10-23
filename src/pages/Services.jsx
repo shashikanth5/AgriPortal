@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { serviceCatalog } from '../data/content';
 import { usePageMeta } from '../utils/usePageMeta';
+import ListingBanner from '../components/layout/ListingBanner';
 
 const links = {
   cultivation: '/farmer/crops',
@@ -18,22 +19,17 @@ export default function Services() {
   usePageMeta('Agriculture Services | AgriPortal', 'Crop cultivation, approvals, buying, selling, mandi, storage, and document services.');
 
   return (
-    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/hero-farm.jpg")' }}>
+    <div className="soft-page listing-page">
       <div className="wrap">
-        <header className="page-head">
-          <div>
-            <h1>Services</h1>
-            <p>Each service uses the same records, location selector, and verification pattern.</p>
-          </div>
-        </header>
-        <div className="service-grid">
+        <ListingBanner title="Services" subtitle="Each service uses the same records, location selector, and verification pattern." decorate />
+        <div className="service-grid listing-grid">
           {serviceCatalog.map((service) => (
-            <article key={service.id} id={service.id} className="service-tile">
-              <img src={service.image} alt="" />
-              <div>
+            <article key={service.id} id={service.id} className="listing-card service-tile">
+              <img className="listing-thumb" src={service.image} alt="" />
+              <div className="listing-body">
                 <h2>{service.title}</h2>
                 <p>{service.text}</p>
-                <Link to={links[service.id]}>Open service</Link>
+                <Link className="btn btn-primary" to={links[service.id]}>Open service</Link>
               </div>
             </article>
           ))}

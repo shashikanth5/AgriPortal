@@ -7,10 +7,10 @@ import { getCrop } from '../../data/crops';
 export default function MarketplaceCard({ listing, onRequest }) {
   const crop = getCrop(listing.cropId);
   return (
-    <article className="market-card">
-      <img src={crop?.image || '/images/crops/paddy.jpg'} alt="" loading="lazy" />
-      <div className="market-card-body">
-        <div className="market-card-top">
+    <article className="listing-card market-card">
+      <img className="listing-thumb" src={crop?.image || '/images/crops/paddy.jpg'} alt="" loading="lazy" />
+      <div className="listing-body market-card-body">
+        <div className="market-card-top listing-top">
           <Badge tone={listing.type === 'sell' ? 'success' : 'info'}>{listing.type === 'sell' ? 'For sale' : 'Requirement'}</Badge>
           {listing.verified && (
             <span className="verified-inline">
@@ -19,20 +19,30 @@ export default function MarketplaceCard({ listing, onRequest }) {
           )}
         </div>
         <h3>{listing.crop}</h3>
-        <p>
-          {formatNumber(listing.quantity)} {listing.unit}
-          {listing.price ? ` · ${formatInr(listing.price)} / Quintal` : ''}
-        </p>
-        <p className="muted">
+        <div className="metric-row">
+          <div className="metric metric-green">
+            <span>
+              <small>Quantity</small>
+              <strong>{formatNumber(listing.quantity)} {listing.unit}</strong>
+            </span>
+          </div>
+          <div className="metric metric-blue">
+            <span>
+              <small>Price</small>
+              <strong>{listing.price ? `${formatInr(listing.price)} / Qtl` : 'Open'}</strong>
+            </span>
+          </div>
+        </div>
+        <p className="muted market-meta">
           <MapPin size={14} /> {listing.location?.district}, {listing.location?.state}
         </p>
-        <p className="muted">
+        <p className="muted market-meta">
           {listing.partyName} · {formatDate(listing.date || listing.createdAt)}
         </p>
-        <Button className="market-action" variant="primary" onClick={() => onRequest(listing)}>
-          {listing.type === 'sell' ? 'Contact Seller' : 'Send Request'}
-        </Button>
       </div>
+      <Button className="market-action" variant="primary" fullWidth onClick={() => onRequest(listing)}>
+        {listing.type === 'sell' ? 'Contact Seller' : 'Send Request'}
+      </Button>
     </article>
   );
 }

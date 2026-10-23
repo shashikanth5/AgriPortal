@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { MapPin, Phone, Thermometer, Warehouse } from 'lucide-react';
+import { Phone, Warehouse } from 'lucide-react';
 import Select from '../components/common/Select';
 import Button from '../components/common/Button';
 import LocationSelector from '../components/layout/LocationSelector';
@@ -12,6 +12,7 @@ import { emptyLocation, formatLocation, samePlace } from '../data/locations';
 import { usePortal } from '../context/PortalContext';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../utils/usePageMeta';
+import ListingBanner from '../components/layout/ListingBanner';
 
 const tone = { Available: 'success', Limited: 'warning', Full: 'danger' };
 
@@ -74,15 +75,12 @@ export default function Storage() {
   );
 
   return (
-    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-storage.jpg")' }}>
+    <div className="soft-page listing-page">
       <div className="wrap">
-        <header className="page-head is-split">
-          <div>
-            <h1>Godown & Cold Storage</h1>
-            <p>Warehouse, godown, and cold storage capacity near agricultural markets.</p>
-          </div>
+        <div className="listing-page-top">
+          <ListingBanner title="Godown & Cold Storage" subtitle="Warehouse, godown, and cold storage capacity near agricultural markets." decorate />
           <Button to="/storage/register">Register warehouse</Button>
-        </header>
+        </div>
         <div className="filter-panel">
           <LocationSelector
             mode="filter"
@@ -101,24 +99,19 @@ export default function Storage() {
         {results.length === 0 ? (
           <EmptyState icon={Warehouse} title="No storage facilities match" message="Change the type or district filter." />
         ) : (
-          <div className="card-grid">
+          <div className="card-grid listing-grid">
             {results.map((facility) => {
               const occupied = occupiedPercent(facility);
-              const place = `${facility.location.districtName || facility.location.district}, ${facility.location.stateName || facility.location.state}`;
               return (
-                <article key={facility.id} className="storage-card">
-                  <div className="storage-photo">
-                    <img src="/images/services/service-storage.jpg" alt="" />
-                    <Badge tone={tone[facility.availability]}>{facility.availability}</Badge>
-                  </div>
-                  <div className="storage-body">
-                    <p className="storage-type">{facility.type}</p>
+                <article key={facility.id} className="listing-card storage-card">
+                  <img className="listing-thumb" src="/images/services/service-storage.jpg" alt="" />
+                  <div className="listing-body storage-card-body">
+                    <div className="listing-top storage-type-row">
+                      <p className="storage-type">{facility.type}</p>
+                      <Badge tone={tone[facility.availability]}>{facility.availability}</Badge>
+                    </div>
                     <h2>{facility.name}</h2>
-                    <p className="muted">
-                      <MapPin size={16} /> {place}
-                      {facility.distanceKm != null ? ` · ${facility.distanceKm} km` : ''}
-                    </p>
-                    <div className="storage-metrics">
+                    <div className="metric-row">
                       <div className="metric metric-green">
                         <span>
                           <small>Capacity</small>
@@ -127,7 +120,7 @@ export default function Storage() {
                       </div>
                       <div className="metric metric-blue">
                         <span>
-                          <small>Available</small>
+                          <small>Space free</small>
                           <strong>{facility.available}</strong>
                         </span>
                       </div>
@@ -140,15 +133,10 @@ export default function Storage() {
                         <span className="progress-value">{occupied}%</span>
                       </div>
                     )}
-                    {facility.temperature && (
-                      <p>
-                        <Thermometer size={16} /> {facility.temperature}
-                      </p>
-                    )}
-                    <button type="button" className="btn btn-primary" onClick={() => openFacility(facility)}>
-                      View details
-                    </button>
                   </div>
+                  <button type="button" className="btn btn-primary listing-action" onClick={() => openFacility(facility)}>
+                    View details
+                  </button>
                 </article>
               );
             })}

@@ -4,9 +4,9 @@ import { formatNumber } from '../../utils/formatters';
 
 export default function CultivatedCropCard({ crop }) {
   return (
-    <article className="cultivated-card">
-      <img src={crop.image} alt="" loading="lazy" />
-      <div>
+    <article className="listing-card cultivated-card">
+      <img className="listing-thumb" src={crop.image} alt="" loading="lazy" />
+      <div className="listing-body cultivated-card-body">
         <h3>{crop.name}</h3>
         <div className="metric-row">
           <div className="metric metric-green">
@@ -25,8 +25,8 @@ export default function CultivatedCropCard({ crop }) {
           </div>
         </div>
       </div>
-      <Link to={`/farmer/cultivated-crops/${crop.id}`} className="round-link" aria-label={`View ${crop.name} details`}>
-        <ChevronRight size={20} />
+      <Link to={`/farmer/cultivated-crops/${crop.id}`} className="btn btn-primary listing-action" aria-label={`View ${crop.name} details`}>
+        View Details <ChevronRight size={16} />
       </Link>
     </article>
   );

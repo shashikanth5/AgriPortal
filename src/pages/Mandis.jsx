@@ -13,6 +13,7 @@ import { formatInr } from '../utils/formatters';
 import { usePageMeta } from '../utils/usePageMeta';
 import { useAuth } from '../context/AuthContext';
 import EmptyState from '../components/common/EmptyState';
+import ListingBanner from '../components/layout/ListingBanner';
 
 const statusTone = { Open: 'success', Auction: 'info', Closed: 'danger' };
 
@@ -63,14 +64,9 @@ export default function Mandis() {
   );
 
   return (
-    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-mandi.jpg")' }}>
+    <div className="soft-page listing-page">
       <div className="wrap">
-        <header className="page-head">
-          <div>
-            <h1>Mandi List</h1>
-            <p>Market status, opening time, and today’s indicative prices.</p>
-          </div>
-        </header>
+        <ListingBanner title="Mandi List" subtitle="Market status, opening time, and today’s indicative prices." decorate />
         <div className="filter-panel">
           <Input label="Search" icon={Search} value={filters.search} placeholder="Search mandi or place" onChange={(event) => setFilters({ ...filters, search: event.target.value })} />
           <LocationSelector
@@ -89,19 +85,19 @@ export default function Mandis() {
         {results.length === 0 ? (
           <EmptyState title="No mandis match these filters" message="Try another district or crop." />
         ) : (
-          <div className="card-grid">
+          <div className="card-grid listing-grid">
             {results.map((mandi) => (
-              <article key={mandi.id} className="mandi-card">
-                <div className="mandi-photo">
-                  <img src="/images/services/service-mandi.jpg" alt="" />
-                  <Badge tone={statusTone[mandi.status]}>{mandi.status}</Badge>
-                </div>
-                <div className="mandi-body">
-                  <h2>{mandi.name}</h2>
-                  <p className="muted">
+              <article key={mandi.id} className="listing-card mandi-card">
+                <img className="listing-thumb" src="/images/services/service-mandi.jpg" alt="" />
+                <div className="listing-body mandi-card-body">
+                  <div className="listing-top">
+                    <h2>{mandi.name}</h2>
+                    <Badge tone={statusTone[mandi.status]}>{mandi.status}</Badge>
+                  </div>
+                  <p className="muted mandi-meta">
                     <MapPin size={16} /> {mandi.location.district}, {mandi.location.state}
                   </p>
-                  <div className="storage-metrics">
+                  <div className="metric-row">
                     <div className="metric metric-green">
                       <Clock size={16} />
                       <span>
@@ -127,10 +123,10 @@ export default function Mandis() {
                       </li>
                     ))}
                   </ul>
-                  <button type="button" className="btn btn-primary" onClick={() => openMandi(mandi)}>
-                    View mandi
-                  </button>
                 </div>
+                <button type="button" className="btn btn-primary listing-action" onClick={() => openMandi(mandi)}>
+                  View mandi
+                </button>
               </article>
             ))}
           </div>

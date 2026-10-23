@@ -1,34 +1,27 @@
-import { MapPin } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import CropCard from '../components/crops/CropCard';
+import ListingBanner from '../components/layout/ListingBanner';
 import { crops } from '../data/crops';
 import { usePageMeta } from '../utils/usePageMeta';
-import { usePortal } from '../context/PortalContext';
-import { formatLocation } from '../data/locations';
 
 export default function CropList() {
-  const { location } = usePortal();
   usePageMeta('Apply for Crop Cultivation | AgriPortal', 'Choose a crop and apply for cultivation on AgriPortal.');
 
   return (
-    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-cultivation.jpg")' }}>
+    <div className="soft-page listing-page">
       <div className="wrap page-narrow">
-        <header className="apply-head">
-          <div className="apply-title">
-            <p className="leaf-row" aria-hidden="true"><span /><i /><span /></p>
-            <h1>Apply Here</h1>
-            <p>To Cultivate the Crop</p>
-          </div>
-          <p className="location-chip">
-            <MapPin size={16} /> {formatLocation(location) || 'Select a location from the header'}
-          </p>
-        </header>
-        <div className="crop-grid">
+        <ListingBanner title="Apply Here" subtitle="To Cultivate the Crop" decorate />
+        <div className="crop-grid listing-grid">
           {crops.map((crop) => (
             <CropCard key={crop.id} crop={crop} />
           ))}
         </div>
         <div className="center-links more-gap">
-          <a className="btn btn-dark" href="/farmer/cultivated-crops">See More Crop List</a>
+          <Link className="btn btn-dark see-more-btn" to="/farmer/cultivated-crops">
+            <span className="see-more-icon" aria-hidden="true"><ArrowRight size={16} /></span>
+            See More Crop List
+          </Link>
         </div>
       </div>
     </div>

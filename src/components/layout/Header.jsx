@@ -51,12 +51,13 @@ export default function Header() {
       <div className="header-inner">
         <button
           type="button"
-          className="icon-btn light menu-toggle"
+          className="menu-toggle"
           aria-label={t('Open menu')}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(true)}
         >
           <Menu size={22} />
+          <span>{t('Menu')}</span>
         </button>
 
         <Link to="/" className="brand-link" aria-label="AgriPortal home">
@@ -95,7 +96,8 @@ export default function Header() {
         <div className="header-actions">
           <button type="button" className="location-btn" onClick={() => setLocationOpen(true)}>
             <MapPin size={18} />
-            <span>{place}</span>
+            <span className="location-place">{place}</span>
+            <span className="location-select-label">{t('Select Location')}</span>
           </button>
           {user ? (
             <button type="button" className="account-btn" onClick={() => navigate(dashboardPath(user.role))}>

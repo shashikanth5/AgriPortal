@@ -1,5 +1,6 @@
 import { ShieldCheck, Sprout } from 'lucide-react';
 import CultivatedCropCard from '../components/crops/CultivatedCropCard';
+import ListingBanner from '../components/layout/ListingBanner';
 import { crops, cultivatedTotals } from '../data/crops';
 import { formatNumber } from '../utils/formatters';
 import { usePageMeta } from '../utils/usePageMeta';
@@ -8,17 +9,15 @@ export default function CultivatedCrops() {
   usePageMeta('Cultivated Crop List | AgriPortal', 'Track cultivated crops and government approval acres.');
 
   return (
-    <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-approvals.jpg")' }}>
+    <div className="soft-page listing-page">
       <div className="wrap page-narrow">
-        <header className="center-head">
-          <h1>Cultivated Crop List</h1>
-          <div className="surface-card intro-card">
-            <h2>
-              <Sprout size={18} /> Cultivated Crop List Till Now
-            </h2>
-            <p>Track all cultivated crops and government approvals</p>
-          </div>
-        </header>
+        <ListingBanner title="Cultivated Crop List" subtitle="Track cultivated crops and government approvals" decorate />
+        <div className="surface-card intro-card">
+          <h2>
+            <Sprout size={18} /> Cultivated Crop List Till Now
+          </h2>
+          <p>Track all cultivated crops and government approvals</p>
+        </div>
         <section className="gov-stats">
           <div className="gov-stats-head">
             <span>
@@ -44,7 +43,7 @@ export default function CultivatedCrops() {
             </article>
           </div>
         </section>
-        <div className="stack">
+        <div className="stack listing-grid">
           {crops.map((crop) => (
             <CultivatedCropCard key={crop.id} crop={crop} />
           ))}

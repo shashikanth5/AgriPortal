@@ -21,9 +21,9 @@ export default function CropCard({ crop }) {
   }
 
   return (
-    <article className="crop-card">
-      <img src={crop.image} alt={`${crop.name} crop`} loading="lazy" />
-      <div className="crop-card-body">
+    <article className="listing-card crop-card">
+      <img className="listing-thumb" src={crop.image} alt={`${crop.name} crop`} loading="lazy" />
+      <div className="listing-body crop-card-body">
         <h3>
           <Leaf size={16} aria-hidden="true" /> {crop.name}
         </h3>
@@ -38,16 +38,16 @@ export default function CropCard({ crop }) {
           <div className="metric metric-blue">
             <Leaf size={16} aria-hidden="true" />
             <span>
-              <small>Seeds Taken</small>
+              <small>Seeds Taken in acres</small>
               <strong>{formatNumber(crop.seedsTaken)}</strong>
             </span>
           </div>
         </div>
         <ProgressBar value={progress} label={`${crop.name} seed progress`} />
-        <Button fullWidth icon={<Leaf size={16} />} onClick={apply}>
-          Apply for {crop.name}
-        </Button>
       </div>
+      <Button className="listing-action" fullWidth icon={<Leaf size={16} />} onClick={apply}>
+        Apply for {crop.name}
+      </Button>
     </article>
   );
 }

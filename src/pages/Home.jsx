@@ -9,13 +9,14 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/common/Button';
+import LoginForm from '../components/auth/LoginForm';
 import MarketplaceCard from '../components/marketplace/MarketplaceCard';
 import { usePageMeta } from '../utils/usePageMeta';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { homeServices, howItWorks, portalStats, trustPoints } from '../data/content';
 import { marketplaceListings } from '../data/marketplace';
-import { formatNumber } from '../utils/formatters';
+import { dashboardPath, formatNumber } from '../utils/formatters';
 
 const icons = {
   sprout: Sprout,
@@ -24,6 +25,7 @@ const icons = {
   store: Store,
   warehouse: Warehouse,
   shield: ShieldCheck,
+  users: Users,
 };
 
 export default function Home() {
@@ -41,28 +43,60 @@ export default function Home() {
         <img src="/images/hero-farm.jpg" alt="Green crop rows in a cultivated field" />
         <div className="hero-shade" />
         <div className="wrap hero-content">
-          <p className="eyebrow">
-            <ShieldCheck size={16} /> Government-style agriculture services portal prototype
-          </p>
-          <h1>
-            <span>{t('Empowering Farmers. Connecting Markets.')}</span>
-            <span>{t('Growing India.')}</span>
-          </h1>
-          <div className="hero-cta">
-            <Button to="/farmer/crops" icon={<Sprout size={18} />}>
-              {t('Apply for Crop Cultivation')}
-            </Button>
-            <Button to="/marketplace" variant="light">
-              {t('Explore Marketplace')}
-            </Button>
+          <div className="hero-copy">
+            <p className="eyebrow">
+              <ShieldCheck size={16} /> Government-style agriculture services portal prototype
+            </p>
+            <h1>
+              <span>{t('Empowering Farmers. Connecting Markets.')}</span>
+              <span>{t('Growing India.')}</span>
+            </h1>
+            <div className="hero-cta">
+              <Button to="/farmer/crops" icon={<Sprout size={18} />}>
+                {t('Apply for Crop Cultivation')}
+              </Button>
+              <Button to="/marketplace" variant="light">
+                {t('Explore Marketplace')}
+              </Button>
+            </div>
           </div>
+          <aside className="hero-login" aria-label={user ? 'Account' : 'Login'}>
+            {user ? (
+              <div className="hero-login-panel stack">
+                <h2>Welcome, {user.firstName}</h2>
+                <p className="muted">Continue to your {user.role} workspace.</p>
+                <Button to={dashboardPath(user.role)} fullWidth>
+                  {t('Dashboard')}
+                </Button>
+              </div>
+            ) : (
+              <div className="hero-login-panel">
+                <h2>{t('Login')}</h2>
+                <p className="muted">Choose a role and continue to your workspace.</p>
+                <LoginForm compact />
+              </div>
+            )}
+          </aside>
         </div>
       </section>
 
-      <section className="section wrap">
+      <section className="section wrap home-services-section">
         <div className="section-head">
           <h2 className="section-title">{t('Services')}</h2>
-          <p>Choose a service and continue. Records in this prototype stay on your device.</p>
+          <p className="home-services-lede">Choose a service and continue. Records in this prototype stay on your device.</p>
+        </div>
+        <div className="home-services-icons" aria-label="Services">
+          {homeServices.map((service) => {
+            const Icon = icons[service.icon];
+            return (
+              <Link key={service.id} to={service.to} className="home-service-icon" aria-label={t(service.title)}>
+                <span aria-hidden="true">
+                  <Icon size={24} />
+                </span>
+                <small>{t(service.title)}</small>
+              </Link>
+            );
+          })}
         </div>
         <div className="home-services">
           {homeServices.map((service) => {
@@ -84,6 +118,22 @@ export default function Home() {
       </section>
 
       <section className="stats-band">
+        <div className="wrap stats-icons" aria-label="Portal counts">
+          {portalStats.map((stat) => {
+            const Icon = icons[stat.icon] || Users;
+            return (
+              <article key={stat.id} className="stats-icon-card">
+                <span aria-hidden="true">
+                  <Icon size={22} />
+                </span>
+                <div>
+                  <strong>{formatNumber(stat.value)}</strong>
+                  <small>{stat.label}</small>
+                </div>
+              </article>
+            );
+          })}
+        </div>
         <div className="wrap stats-grid">
           {portalStats.map((stat) => (
             <article key={stat.id}>

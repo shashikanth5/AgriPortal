@@ -1,9 +1,9 @@
 export const portalStats = [
-  { id: 'farmers', label: 'Registered Farmers', value: 128450, image: '/images/home/stat-farmers.jpg' },
-  { id: 'acres', label: 'Cultivated Acres', value: 344600, image: '/images/home/stat-acres.jpg' },
-  { id: 'approved', label: 'Approved Applications', value: 96200, image: '/images/home/stat-approved.jpg' },
-  { id: 'buyers', label: 'Verified Buyers', value: 4860, image: '/images/home/stat-buyers.jpg' },
-  { id: 'sellers', label: 'Verified Sellers', value: 8240, image: '/images/home/stat-sellers.jpg' },
+  { id: 'farmers', label: 'Registered Farmers', value: 128450, icon: 'users', image: '/images/home/stat-farmers.jpg' },
+  { id: 'acres', label: 'Cultivated Acres', value: 344600, icon: 'sprout', image: '/images/home/stat-acres.jpg' },
+  { id: 'approved', label: 'Approved Applications', value: 96200, icon: 'shield', image: '/images/home/stat-approved.jpg' },
+  { id: 'buyers', label: 'Verified Buyers', value: 4860, icon: 'cart', image: '/images/home/stat-buyers.jpg' },
+  { id: 'sellers', label: 'Verified Sellers', value: 8240, icon: 'tag', image: '/images/home/stat-sellers.jpg' },
 ];
 
 export const homeServices = [
