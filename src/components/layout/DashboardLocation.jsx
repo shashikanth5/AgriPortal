@@ -2,12 +2,12 @@ import { useState } from 'react';
 import LocationSelector from './LocationSelector';
 import { useAuth } from '../../context/AuthContext';
 import { usePortal } from '../../context/PortalContext';
-import { emptyLocation, formatLocation } from '../../data/locations';
+import { emptyLocation, formLocation, formatLocation } from '../../data/locations';
 
 export default function DashboardLocation() {
   const { user, updateProfile } = useAuth();
   const { setLocation } = usePortal();
-  const [value, setValue] = useState(user?.location || emptyLocation);
+  const [value, setValue] = useState(formLocation(user?.location || emptyLocation));
 
   return (
     <section className="surface-card stack">

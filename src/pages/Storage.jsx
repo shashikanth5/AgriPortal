@@ -151,6 +151,7 @@ export default function Storage() {
             <p>Capacity: {active.capacity}</p>
             <p>Available capacity: {active.available}</p>
             <p>Temperature: {active.temperature}</p>
+            {active.suitableCrops ? <p>Suitable for: {active.suitableCrops}</p> : null}
             <p>
               <Phone size={16} /> {active.contact}
             </p>

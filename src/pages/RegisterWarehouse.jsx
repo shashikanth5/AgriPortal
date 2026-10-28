@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BadgeCheck, Building2, FileText, MapPin, Thermometer, Warehouse } from 'lucide-react';
+import { BadgeCheck, Building2, FileText, Leaf, MapPin, Thermometer, Warehouse } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
 import FileUpload from '../components/common/FileUpload';
@@ -10,7 +10,7 @@ import ApplicationSummary, { locationSummaryRows } from '../components/forms/App
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
 import { availabilityOptions, storageTypes } from '../data/storage';
-import { emptyLocation } from '../data/locations';
+import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
@@ -18,7 +18,7 @@ import { applicationNumber, dashboardPath } from '../utils/formatters';
 import { fileMeta, hasErrors, required, validateFile, validateLocation, validateMobile, validatePositive } from '../utils/validation';
 
 function seedLocation(user) {
-  if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return user.location;
+  if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return formLocation(user.location);
   return { ...emptyLocation };
 }
 
@@ -54,6 +54,7 @@ export default function RegisterWarehouse() {
       temperature: '',
       availability: '',
       googleLocation: '',
+      suitableCrops: '',
     },
   });
   usePageMeta('Register Warehouse | AgriPortal', 'Register a godown, warehouse, or cold storage facility.');
@@ -118,6 +119,7 @@ export default function RegisterWarehouse() {
       contact: form.verification.mobile,
       availability: form.application.availability,
       googleLocation: form.application.googleLocation.trim(),
+      suitableCrops: form.application.suitableCrops.trim(),
       document: fileMeta(file),
       applicantName: form.verification.applicantName.trim(),
     });
@@ -160,6 +162,7 @@ export default function RegisterWarehouse() {
             { label: 'Capacity', value: form.application.capacity ? `${form.application.capacity} MT` : '' },
             { label: 'Available', value: form.application.available ? `${form.application.available} MT` : '' },
             { label: 'Status', value: form.application.availability },
+            { label: 'Suitable crops', value: form.application.suitableCrops },
           ],
         },
         { icon: MapPin, title: 'Location', rows: locationSummaryRows(form.location) },
@@ -212,6 +215,14 @@ export default function RegisterWarehouse() {
               <Select label="Availability" value={form.application.availability} error={errors.availability} options={availabilityOptions} onChange={(event) => patchApplication({ availability: event.target.value })} />
             </div>
             <Input label="Google Location" icon={MapPin} placeholder="Place name or map description" value={form.application.googleLocation} error={errors.googleLocation} onChange={(event) => patchApplication({ googleLocation: event.target.value })} />
+            <Input
+              label="Suitable for Which Crops?"
+              icon={Leaf}
+              placeholder="e.g. Paddy, Cotton, Chilli"
+              value={form.application.suitableCrops}
+              hint="Optional. List crops this facility can store."
+              onChange={(event) => patchApplication({ suitableCrops: event.target.value })}
+            />
             <FileUpload label="Warehouse Registration Document" file={file} onChange={setFile} error={errors.file} />
           </LocationDetailsStep>
           <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel="Submit" />

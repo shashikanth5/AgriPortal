@@ -16,6 +16,11 @@ export const emptyLocation = {
   pincode: '',
 };
 
+/** Copy a saved location into a form, but always start pincode empty. */
+export function formLocation(location) {
+  return { ...emptyLocation, ...(location || {}), pincode: '' };
+}
+
 export function placeName(location, level) {
   if (!location) return '';
   if (level === 'state') return location.stateName || location.state || '';

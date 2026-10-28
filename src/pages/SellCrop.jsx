@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BadgeCheck, Building2, FileText, Leaf, MapPin, Scale, Warehouse } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
+import SearchSelect from '../components/common/SearchSelect';
 import FileUpload from '../components/common/FileUpload';
 import MultiStepForm from '../components/forms/MultiStepForm';
 import VerificationStep from '../components/forms/VerificationStep';
@@ -10,7 +11,7 @@ import ApplicationSummary, { locationSummaryRows } from '../components/forms/App
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
 import { crops, quantityUnits } from '../data/crops';
-import { emptyLocation } from '../data/locations';
+import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
@@ -18,7 +19,7 @@ import { applicationNumber } from '../utils/formatters';
 import { fileMeta, hasErrors, required, validateFile, validateLocation, validateMobile, validatePositive } from '../utils/validation';
 
 function seedLocation(user) {
-  if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return user.location;
+  if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return formLocation(user.location);
   return { ...emptyLocation };
 }
 
@@ -46,6 +47,7 @@ export default function SellCrop() {
       warehouse: '',
       googleLocation: '',
       price: '',
+      description: '',
     },
   });
   usePageMeta('Crop Selling | AgriPortal', 'Register a crop for sale and connect with verified buyers.');
@@ -114,6 +116,7 @@ export default function SellCrop() {
       date: new Date().toISOString(),
       warehouse: form.application.warehouse.trim(),
       googleLocation: form.application.googleLocation.trim(),
+      description: form.application.description.trim(),
       document: fileMeta(file),
     });
     setDone(record);
@@ -155,6 +158,7 @@ export default function SellCrop() {
           ],
         },
         { icon: Warehouse, title: 'Warehouse', rows: [{ label: 'Storage', value: form.application.warehouse }, { label: 'Google Location', value: form.application.googleLocation }] },
+        { icon: FileText, title: 'Description', rows: [{ label: 'Details', value: form.application.description }] },
         { icon: MapPin, title: 'Location', rows: locationSummaryRows(form.location) },
         { icon: FileText, title: 'Document', rows: [{ label: 'Registration', value: file?.name || '' }] },
       ]}
@@ -195,7 +199,16 @@ export default function SellCrop() {
           >
             <h3 className="section-label"><Scale size={18} /> Selling Details</h3>
             <Input label="Company / Firm Name" icon={Building2} value={form.application.company} error={errors.company} onChange={(event) => patchApplication({ company: event.target.value })} />
-            <Select label="Select Crop" icon={Leaf} value={form.application.crop} error={errors.crop} options={crops.map((crop) => ({ value: crop.id, label: crop.name }))} onChange={(event) => patchApplication({ crop: event.target.value })} />
+            <SearchSelect
+              id="sell-crop"
+              label="Select Crop"
+              placeholder="Type or select a crop"
+              value={form.application.crop}
+              selectedLabel={cropName}
+              error={errors.crop}
+              options={crops.map((crop) => ({ id: crop.id, label: crop.name }))}
+              onChange={(item) => patchApplication({ crop: item?.id || '' })}
+            />
             <div className="grid-2">
               <Input label="Volume / Weight" icon={Scale} inputMode="decimal" value={form.application.quantity} error={errors.quantity} onChange={(event) => patchApplication({ quantity: event.target.value })} />
               <Select label="Unit" value={form.application.unit} error={errors.unit} options={quantityUnits} onChange={(event) => patchApplication({ unit: event.target.value })} />
@@ -203,6 +216,15 @@ export default function SellCrop() {
             <Input label="Expected price per quintal (₹)" inputMode="decimal" value={form.application.price} error={errors.price} onChange={(event) => patchApplication({ price: event.target.value })} />
             <Input label="Warehouse / Cold Storage" icon={Warehouse} value={form.application.warehouse} error={errors.warehouse} onChange={(event) => patchApplication({ warehouse: event.target.value })} />
             <Input label="Google Location" icon={MapPin} placeholder="Place name or map description" value={form.application.googleLocation} error={errors.googleLocation} onChange={(event) => patchApplication({ googleLocation: event.target.value })} />
+            <Input
+              label="Description"
+              multiline
+              rows={3}
+              placeholder="Describe packing, storage, or quality"
+              value={form.application.description}
+              hint="Example: The crop is packed in 75 kg bags and stored in cold storage."
+              onChange={(event) => patchApplication({ description: event.target.value })}
+            />
             <FileUpload label="Company Registration Document" file={file} onChange={setFile} error={errors.file} />
           </LocationDetailsStep>
           <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel="Submit" />

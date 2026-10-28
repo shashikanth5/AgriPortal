@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BadgeCheck, Building2, FileText, Leaf, MapPin, Scale } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
+import SearchSelect from '../components/common/SearchSelect';
 import FileUpload from '../components/common/FileUpload';
 import MultiStepForm from '../components/forms/MultiStepForm';
 import VerificationStep from '../components/forms/VerificationStep';
@@ -10,7 +11,7 @@ import ApplicationSummary, { locationSummaryRows } from '../components/forms/App
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
 import { crops, quantityUnits } from '../data/crops';
-import { emptyLocation } from '../data/locations';
+import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
@@ -18,7 +19,7 @@ import { applicationNumber } from '../utils/formatters';
 import { fileMeta, hasErrors, required, validateFile, validateLocation, validateMobile, validatePositive } from '../utils/validation';
 
 function seedLocation(user) {
-  if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return user.location;
+  if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return formLocation(user.location);
   return { ...emptyLocation };
 }
 
@@ -188,7 +189,16 @@ export default function BuyCrop() {
           >
             <h3 className="section-label"><Building2 size={18} /> Buyer Details</h3>
             <Input label="Company / Firm Name" icon={Building2} value={form.application.company} error={errors.company} onChange={(event) => patchApplication({ company: event.target.value })} />
-            <Select label="Select Crop" icon={Leaf} value={form.application.crop} error={errors.crop} options={crops.map((crop) => ({ value: crop.id, label: crop.name }))} onChange={(event) => patchApplication({ crop: event.target.value })} />
+            <SearchSelect
+              id="buy-crop"
+              label="Select Crop"
+              placeholder="Type or select a crop"
+              value={form.application.crop}
+              selectedLabel={cropName}
+              error={errors.crop}
+              options={crops.map((crop) => ({ id: crop.id, label: crop.name }))}
+              onChange={(item) => patchApplication({ crop: item?.id || '' })}
+            />
             <div className="grid-2">
               <Input label="Required Quantity" icon={Scale} inputMode="decimal" value={form.application.quantity} error={errors.quantity} onChange={(event) => patchApplication({ quantity: event.target.value })} />
               <Select label="Unit" value={form.application.unit} error={errors.unit} options={quantityUnits} onChange={(event) => patchApplication({ unit: event.target.value })} />

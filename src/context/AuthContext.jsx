@@ -16,7 +16,7 @@ const demoUser = {
     district: 'Warangal',
     mandal: 'Geesukonda',
     village: 'Enumamula',
-    pincode: '506006',
+    pincode: '',
   },
   createdAt: '2024-01-15',
 };

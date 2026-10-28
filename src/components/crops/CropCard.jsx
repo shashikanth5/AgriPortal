@@ -6,7 +6,7 @@ import { cropProgress } from '../../data/crops';
 import { formatNumber } from '../../utils/formatters';
 import { useAuth } from '../../context/AuthContext';
 
-export default function CropCard({ crop }) {
+export default function CropCard({ crop, showAction = true, onSelect, selected = false }) {
   const progress = cropProgress(crop);
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -20,8 +20,27 @@ export default function CropCard({ crop }) {
     navigate(target);
   }
 
+  function handleSelect() {
+    onSelect?.(crop);
+  }
+
+  function onKeyDown(event) {
+    if (!onSelect) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleSelect();
+    }
+  }
+
   return (
-    <article className="listing-card crop-card">
+    <article
+      className={`listing-card crop-card ${onSelect ? 'crop-picker-card' : ''} ${selected ? 'is-selected' : ''}`}
+      role={onSelect ? 'button' : undefined}
+      tabIndex={onSelect ? 0 : undefined}
+      aria-pressed={onSelect ? selected : undefined}
+      onClick={onSelect ? handleSelect : undefined}
+      onKeyDown={onKeyDown}
+    >
       <img className="listing-thumb" src={crop.image} alt={`${crop.name} crop`} loading="lazy" />
       <div className="listing-body crop-card-body">
         <h3>
@@ -45,9 +64,11 @@ export default function CropCard({ crop }) {
         </div>
         <ProgressBar value={progress} label={`${crop.name} seed progress`} />
       </div>
-      <Button className="listing-action" fullWidth icon={<Leaf size={16} />} onClick={apply}>
-        Apply for {crop.name}
-      </Button>
+      {showAction && (
+        <Button className="listing-action" fullWidth icon={<Leaf size={16} />} onClick={apply}>
+          Apply for {crop.name}
+        </Button>
+      )}
     </article>
   );
 }

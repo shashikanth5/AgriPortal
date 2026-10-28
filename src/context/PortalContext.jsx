@@ -9,7 +9,7 @@ const defaultState = {
     district: 'Warangal',
     mandal: 'Geesukonda',
     village: 'Enumamula',
-    pincode: '506006',
+    pincode: '',
   },
   applications: [],
   sellListings: [],

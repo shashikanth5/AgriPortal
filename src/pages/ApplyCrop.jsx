@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BadgeCheck, Hash, Leaf, MapPin, Plus, Ruler, Shield, Sprout, Trash2 } from 'lucide-react';
+import { BadgeCheck, ChevronDown, Hash, Leaf, MapPin, Plus, Ruler, Shield, Sprout, Trash2 } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
+import Modal from '../components/common/Modal';
+import CropCard from '../components/crops/CropCard';
 import Button from '../components/common/Button';
 import MultiStepForm from '../components/forms/MultiStepForm';
 import VerificationStep from '../components/forms/VerificationStep';
@@ -11,7 +13,7 @@ import ApplicationSummary, { locationSummaryRows } from '../components/forms/App
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
 import { crops, insuranceOptions, getCrop } from '../data/crops';
-import { emptyLocation } from '../data/locations';
+import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
@@ -19,8 +21,8 @@ import { applicationNumber, createId } from '../utils/formatters';
 import { hasErrors, required, validateLocation, validateMobile, validatePositive } from '../utils/validation';
 
 function seedLocation(user, portalLocation) {
-  if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return user.location;
-  if (portalLocation?.stateId || portalLocation?.state) return portalLocation;
+  if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return formLocation(user.location);
+  if (portalLocation?.stateId || portalLocation?.state) return formLocation(portalLocation);
   return { ...emptyLocation };
 }
 
@@ -33,6 +35,7 @@ export default function ApplyCrop() {
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState({});
   const [done, setDone] = useState(null);
+  const [cropPickerOpen, setCropPickerOpen] = useState(false);
   const [surveys, setSurveys] = useState(() => [{ id: createId('sv'), value: '' }]);
   const [form, setForm] = useState({
     verification: {
@@ -176,15 +179,43 @@ export default function ApplyCrop() {
             onChange={(next) => setForm((current) => ({ ...current, location: next }))}
           >
             <h3 className="section-label"><Leaf size={18} /> Crop Details</h3>
-            <Select
-              label="Select Crop"
-              icon={Leaf}
-              placeholder="Select Crop"
-              value={form.application.crop}
-              error={errors.crop}
-              options={crops.map((crop) => ({ value: crop.id, label: crop.name }))}
-              onChange={(event) => setForm((current) => ({ ...current, application: { ...current.application, crop: event.target.value } }))}
-            />
+            <div className={`field ${errors.crop ? 'has-error' : ''}`}>
+              <label className="field-label" htmlFor="apply-crop-picker">Select Crop</label>
+              <button
+                type="button"
+                id="apply-crop-picker"
+                className={`control has-icon has-suffix crop-picker-trigger ${errors.crop ? 'is-invalid' : ''}`}
+                aria-haspopup="dialog"
+                aria-expanded={cropPickerOpen}
+                aria-invalid={errors.crop ? 'true' : undefined}
+                onClick={() => setCropPickerOpen(true)}
+              >
+                <span className="control-icon" aria-hidden="true"><Leaf size={18} /></span>
+                <span className={cropName ? '' : 'is-placeholder'}>{cropName || 'Select Crop'}</span>
+                <span className="control-suffix" aria-hidden="true"><ChevronDown size={18} /></span>
+              </button>
+              {errors.crop && <p className="field-error">{errors.crop}</p>}
+            </div>
+            <Modal open={cropPickerOpen} title="Select Crop" onClose={() => setCropPickerOpen(false)}>
+              <div className="crop-picker-list">
+                {crops.map((crop) => (
+                  <CropCard
+                    key={crop.id}
+                    crop={crop}
+                    showAction={false}
+                    selected={form.application.crop === crop.id}
+                    onSelect={(next) => {
+                      setForm((current) => ({
+                        ...current,
+                        application: { ...current.application, crop: next.id },
+                      }));
+                      setErrors((current) => ({ ...current, crop: '' }));
+                      setCropPickerOpen(false);
+                    }}
+                  />
+                ))}
+              </div>
+            </Modal>
             <h3 className="section-label"><Hash size={18} /> Survey Numbers</h3>
             <div className="stack">
               {surveys.map((survey, index) => (

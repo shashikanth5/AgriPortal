@@ -5,7 +5,7 @@ import Button from '../components/common/Button';
 import LocationSelector from '../components/layout/LocationSelector';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../utils/usePageMeta';
-import { emptyLocation } from '../data/locations';
+import { emptyLocation, formLocation } from '../data/locations';
 import { hasErrors, required, validateEmail, validateLocation, validateMobile } from '../utils/validation';
 import { dashboardPath } from '../utils/formatters';
 
@@ -18,7 +18,7 @@ export default function Profile() {
     lastName: user?.lastName || '',
     email: user?.email || '',
     mobile: user?.mobile || '',
-    location: user?.location || { ...emptyLocation },
+    location: formLocation(user?.location || emptyLocation),
   });
   usePageMeta('Edit Profile | AgriPortal', 'Update your AgriPortal profile and location.');
 

@@ -1147,6 +1147,53 @@ textarea.control { min-height: 120px; resize: vertical; }
 .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
 .modal-head h2 { margin: 0; color: var(--text); font-size: 18px; font-weight: 600; line-height: 28px; }
 .modal-head .icon-btn { color: var(--text); }
+.crop-picker-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  background: white;
+  appearance: none;
+  font: inherit;
+  color: var(--text);
+}
+.crop-picker-trigger > span:not(.control-icon):not(.control-suffix) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crop-picker-trigger .is-placeholder { color: var(--muted); }
+.crop-picker-trigger .control-suffix { display: grid; place-items: center; pointer-events: none; color: var(--muted); }
+.crop-picker-list {
+  display: grid;
+  gap: 12px;
+}
+.crop-picker-card {
+  cursor: pointer;
+  grid-template-columns: 110px minmax(0, 1fr) !important;
+  grid-template-areas: "thumb body" !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.crop-picker-card:hover,
+.crop-picker-card:focus-visible {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(22, 133, 43, 0.16);
+}
+.crop-picker-card.is-selected {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(22, 133, 43, 0.2);
+}
+.crop-picker-card .listing-action { display: none; }
+@media (max-width: 767px) {
+  .crop-picker-card {
+    grid-template-columns: 104px minmax(0, 1fr) !important;
+  }
+}
 .upload {
   display: grid;
   justify-items: center;

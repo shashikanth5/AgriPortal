@@ -62,6 +62,7 @@ export default function LocationSelector({
   const [reloadKey, setReloadKey] = useState(0);
   const [developmentOnly, setDevelopmentOnly] = useState(false);
   const [pincodeMatches, setPincodeMatches] = useState([]);
+  const [pincodeTyped, setPincodeTyped] = useState(false);
 
   function patch(partial) {
     onChange(clearedChildren(current, partial));
@@ -201,7 +202,11 @@ export default function LocationSelector({
   }, [current.subDistrictId, showVillage, reloadKey]);
 
   useEffect(() => {
-    if (!showPincode || current.pincode.length !== 6) {
+    if (!showPincode || !pincodeTyped || current.pincode.length < 1) {
+      setPincodeMatches([]);
+      return undefined;
+    }
+    if (current.pincode.length !== 6) {
       setPincodeMatches([]);
       return undefined;
     }
@@ -220,7 +225,7 @@ export default function LocationSelector({
     return () => {
       active = false;
     };
-  }, [current.pincode, showPincode]);
+  }, [current.pincode, showPincode, pincodeTyped]);
 
   const subLabel = 'Mandal / Taluk / Tehsil / Sub-District';
   const typeHint = showSubDistrictType && current.subDistrictType
@@ -355,9 +360,12 @@ export default function LocationSelector({
             value={current.pincode}
             error={errors.pincode}
             hint={loading.pincode ? 'Looking up pincode...' : 'Pincode is a helper. It does not replace the village you select.'}
-            onChange={(event) => patch({ pincode: event.target.value.replace(/\D/g, '').slice(0, 6) })}
+            onChange={(event) => {
+              setPincodeTyped(true);
+              patch({ pincode: event.target.value.replace(/\D/g, '').slice(0, 6) });
+            }}
           />
-          {pincodeMatches.length > 0 && (
+          {pincodeTyped && pincodeMatches.length > 0 && (
             <div className="pincode-suggestions" role="list" aria-label="Pincode suggestions">
               {pincodeMatches.map((match) => (
                 <button
@@ -384,15 +392,15 @@ export function LocationFields(props) {
 export function LocationModal({ open, onClose }) {
   const { t } = useLanguage();
   const { location, setLocation } = usePortal();
-  const [draft, setDraft] = useState(location);
+  const [draft, setDraft] = useState({ ...location, pincode: '' });
 
   useEffect(() => {
-    if (open) setDraft(location);
+    if (open) setDraft({ ...location, pincode: '' });
   }, [open, location]);
 
   return (
     <Modal open={open} title={t('Select Location')} onClose={onClose}>
-      <LocationSelector value={draft} onChange={setDraft} idPrefix="header-loc" />
+      <LocationSelector key={open ? 'open' : 'closed'} value={draft} onChange={setDraft} idPrefix="header-loc" />
       <Button
         fullWidth
         onClick={() => {
