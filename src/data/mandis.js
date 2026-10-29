@@ -1,7 +1,11 @@
-export const mandis = [
+import { buildStateMandis, mandiImageFor } from './stateHubs';
+
+/** Extra featured mandis (in addition to one per state). */
+const featuredMandis = [
   {
     id: 'warangal-market',
     name: 'Warangal Agricultural Market',
+    image: mandiImageFor(0),
     location: { state: 'Telangana', district: 'Warangal', mandal: 'Geesukonda', village: 'Enumamula' },
     distanceKm: 12,
     status: 'Open',
@@ -15,6 +19,7 @@ export const mandis = [
   {
     id: 'nizamabad-grain',
     name: 'Nizamabad Grain Market',
+    image: mandiImageFor(2),
     location: { state: 'Telangana', district: 'Nizamabad', mandal: 'Nizamabad', village: 'Dichpally' },
     distanceKm: 28,
     status: 'Open',
@@ -28,6 +33,7 @@ export const mandis = [
   {
     id: 'khammam-yard',
     name: 'Khammam Market Yard',
+    image: mandiImageFor(3),
     location: { state: 'Telangana', district: 'Khammam', mandal: 'Khammam Urban', village: 'Khammam' },
     distanceKm: 46,
     status: 'Auction',
@@ -41,6 +47,7 @@ export const mandis = [
   {
     id: 'guntur-mirchi',
     name: 'Guntur Mirchi Yard',
+    image: mandiImageFor(4),
     location: { state: 'Andhra Pradesh', district: 'Guntur', mandal: 'Guntur', village: 'Brodipet' },
     distanceKm: 64,
     status: 'Open',
@@ -54,6 +61,7 @@ export const mandis = [
   {
     id: 'nandyal-yard',
     name: 'Nandyal Market Yard',
+    image: mandiImageFor(1),
     location: { state: 'Andhra Pradesh', district: 'Kurnool', mandal: 'Nandyal', village: 'Nandyal' },
     distanceKm: 81,
     status: 'Closed',
@@ -67,6 +75,7 @@ export const mandis = [
   {
     id: 'raichur-apmc',
     name: 'Raichur APMC',
+    image: mandiImageFor(5),
     location: { state: 'Karnataka', district: 'Raichur', mandal: 'Raichur', village: 'Yeramarus' },
     distanceKm: 120,
     status: 'Open',
@@ -80,6 +89,7 @@ export const mandis = [
   {
     id: 'nagpur-apmc',
     name: 'Nagpur APMC',
+    image: mandiImageFor(2),
     location: { state: 'Maharashtra', district: 'Nagpur', mandal: 'Nagpur Rural', village: 'Kamptee' },
     distanceKm: 210,
     status: 'Open',
@@ -93,6 +103,7 @@ export const mandis = [
   {
     id: 'solapur-market',
     name: 'Solapur Agricultural Market',
+    image: mandiImageFor(1),
     location: { state: 'Maharashtra', district: 'Solapur', mandal: 'Solapur North', village: 'Kegaon' },
     distanceKm: 260,
     status: 'Auction',
@@ -104,3 +115,5 @@ export const mandis = [
     ],
   },
 ];
+
+export const mandis = [...buildStateMandis(), ...featuredMandis];

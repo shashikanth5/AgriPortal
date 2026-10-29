@@ -41,10 +41,10 @@ export default function Footer() {
         <div>
           <h2>{t('Services')}</h2>
           <Link to="/farmer/crops">{t('Crop Cultivation')}</Link>
-          <Link to="/buyer/buy-crop">{t('Crop Buying')}</Link>
-          <Link to="/seller/sell-crop">{t('Crop Selling')}</Link>
+          <Link to="/buyer/buy-crop">{t('Crop Buying for Traders')}</Link>
+          <Link to="/seller/sell-crop">{t('Crop Selling for Traders')}</Link>
           <Link to="/storage">{t('Storage Management')}</Link>
-          <Link to="/storage/register">{t('Register Warehouse')}</Link>
+          <Link to="/storage/register">{t('Register your godowns and cold storage')}</Link>
         </div>
         <div>
           <h2>{t('Support')}</h2>

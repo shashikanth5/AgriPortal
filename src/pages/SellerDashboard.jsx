@@ -27,7 +27,7 @@ export default function SellerDashboard() {
           <DashboardLink to="/seller/sell-crop" icon={Tag}>Sell Crop</DashboardLink>
           <DashboardLink to="/marketplace?mode=buy" icon={ShoppingBag}>Buyer Requests</DashboardLink>
           <DashboardLink to="/marketplace" icon={Store}>Marketplace</DashboardLink>
-          <DashboardLink to="/storage/register" icon={Warehouse}>Register warehouse</DashboardLink>
+          <DashboardLink to="/storage/register" icon={Warehouse}>Register your godowns and cold storage</DashboardLink>
           <DashboardLink to="/help" icon={Headphones}>Support</DashboardLink>
         </div>
         <section className="surface-card stack">

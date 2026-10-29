@@ -6,10 +6,40 @@ export const insuranceOptions = [
 
 export const quantityUnits = ['Quintals', 'Tonnes', 'Kg'];
 
+/** Official / widely used regional language by state (lowercase keys). */
+const STATE_LANG = {
+  'andhra pradesh': 'te',
+  telangana: 'te',
+  karnataka: 'kn',
+  'tamil nadu': 'ta',
+  kerala: 'ml',
+  maharashtra: 'mr',
+  goa: 'mr',
+  gujarat: 'gu',
+  'west bengal': 'bn',
+  odisha: 'or',
+  orissa: 'or',
+  punjab: 'pa',
+  'uttar pradesh': 'hi',
+  'madhya pradesh': 'hi',
+  bihar: 'hi',
+  rajasthan: 'hi',
+  haryana: 'hi',
+  delhi: 'hi',
+  'nct of delhi': 'hi',
+  jharkhand: 'hi',
+  chhattisgarh: 'hi',
+  uttarakhand: 'hi',
+  'himachal pradesh': 'hi',
+  'jammu and kashmir': 'hi',
+  ladakh: 'hi',
+};
+
 export const crops = [
   {
     id: 'paddy',
     name: 'Paddy',
+    names: { te: 'వరి', hi: 'धान', kn: 'ಭತ್ತ', ta: 'நெல்', ml: 'നെല്ല്', mr: 'भात', gu: 'ડાંગર', bn: 'ধান', or: 'ଧାନ', pa: 'ਝੋਨਾ' },
     image: '/images/crops/paddy.jpg',
     targetAcres: 100000,
     seedsTaken: 10000,
@@ -31,6 +61,7 @@ export const crops = [
   {
     id: 'chickpea',
     name: 'Chickpea',
+    names: { te: 'శనగలు', hi: 'चना', kn: 'ಕಡಲೆ', ta: 'கொண்டைக்கடலை', ml: 'കടല', mr: 'हरभरा', gu: 'ચણા', bn: 'ছোলা', or: 'ବୁଟ', pa: 'ਛੋਲੇ' },
     image: '/images/crops/chickpea.jpg',
     targetAcres: 50000,
     seedsTaken: 7000,
@@ -52,6 +83,7 @@ export const crops = [
   {
     id: 'maize',
     name: 'Maize',
+    names: { te: 'మొక్కజొన్న', hi: 'मक्का', kn: 'ಮೆಕ್ಕೆಜೋಳ', ta: 'மக்காச்சோளம்', ml: 'ചോളം', mr: 'मका', gu: 'મકાઈ', bn: 'ভুট্টা', or: 'ମକା', pa: 'ਮੱਕੀ' },
     image: '/images/crops/maize.jpg',
     targetAcres: 80000,
     seedsTaken: 12000,
@@ -73,6 +105,7 @@ export const crops = [
   {
     id: 'peanut',
     name: 'Peanut',
+    names: { te: 'వేరుశనగ', hi: 'मूंगफली', kn: 'ಕಡಲೆಕಾಯಿ', ta: 'நிலக்கடலை', ml: 'നിലക്കടല', mr: 'शेंगदाणे', gu: 'મગફળી', bn: 'চিনাবাদাম', or: 'ଚିନାବାଦାମ', pa: 'ਮੂੰਗਫਲੀ' },
     image: '/images/crops/peanut.jpg',
     targetAcres: 30000,
     seedsTaken: 9000,
@@ -94,6 +127,7 @@ export const crops = [
   {
     id: 'cotton',
     name: 'Cotton',
+    names: { te: 'పత్తి', hi: 'कपास', kn: 'ಹತ್ತಿ', ta: 'பருத்தி', ml: 'പരുത്തി', mr: 'कापूस', gu: 'કપાસ', bn: 'তুলা', or: 'କପାସ', pa: 'ਕਪਾਹ' },
     image: '/images/crops/cotton.jpg',
     targetAcres: 40000,
     seedsTaken: 20000,
@@ -115,6 +149,7 @@ export const crops = [
   {
     id: 'brinjal',
     name: 'Brinjal',
+    names: { te: 'వంకాయ', hi: 'बैंगन', kn: 'ಬದನೆಕಾಯಿ', ta: 'கத்தரிக்காய்', ml: 'വഴുതനങ്ങ', mr: 'वांगी', gu: 'રીંગણ', bn: 'বেগুন', or: 'ବାଇଗଣ', pa: 'ਬੈਂਗਣ' },
     image: '/images/crops/brinjal.jpg',
     targetAcres: 10000,
     seedsTaken: 2000,
@@ -136,6 +171,7 @@ export const crops = [
   {
     id: 'tomato',
     name: 'Tomato',
+    names: { te: 'టమాటో', hi: 'टमाटर', kn: 'ಟೊಮ್ಯಾಟೊ', ta: 'தக்காளி', ml: 'തക്കാളി', mr: 'टोमॅटो', gu: 'ટમેટા', bn: 'টমেটো', or: 'ଟମାଟୋ', pa: 'ਟਮਾਟਰ' },
     image: '/images/crops/tomato.jpg',
     targetAcres: 60000,
     seedsTaken: 9000,
@@ -158,6 +194,29 @@ export const crops = [
 
 export function getCrop(id) {
   return crops.find((crop) => crop.id === id);
+}
+
+export function regionalLangFromLocation(location) {
+  const state = (location?.stateName || location?.state || '').trim().toLowerCase();
+  if (!state) return null;
+  return STATE_LANG[state] || null;
+}
+
+function resolveCrop(cropOrName) {
+  if (!cropOrName) return null;
+  if (typeof cropOrName === 'string') {
+    return crops.find((crop) => crop.name === cropOrName || crop.id === cropOrName) || null;
+  }
+  return cropOrName;
+}
+
+/** English crop name with regional name for the selected location, e.g. Paddy(వరి) in Telangana. */
+export function formatCropName(cropOrName, location) {
+  const crop = resolveCrop(cropOrName);
+  if (!crop) return typeof cropOrName === 'string' ? cropOrName : '';
+  const lang = regionalLangFromLocation(location);
+  const regional = lang ? crop.names?.[lang] : null;
+  return regional ? `${crop.name}(${regional})` : crop.name;
 }
 
 export function cropProgress(crop) {

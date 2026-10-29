@@ -15,12 +15,6 @@ import { emptyLocation } from '../data/locations';
 import { dashboardPath } from '../utils/formatters';
 import { hasErrors, required, validateEmail, validateLocation, validateMobile, validatePassword } from '../utils/validation';
 
-const roles = [
-  { id: 'farmer', label: 'Farmer' },
-  { id: 'seller', label: 'Seller' },
-  { id: 'buyer', label: 'Buyer' },
-];
-
 const steps = [
   { id: 1, label: 'Verification', doneLabel: 'Verification' },
   { id: 2, label: 'Location & Details' },
@@ -46,12 +40,11 @@ export default function Register() {
       verified: false,
     },
     location: { ...emptyLocation },
-    application: { role: 'farmer' },
   });
   usePageMeta('Register | AgriPortal', 'Create an AgriPortal account to apply for cultivation or join the crop marketplace.');
 
   const account = form.verification;
-  const ready = account.verified && !hasErrors(validateLocation(form.location)) && !required(form.application.role);
+  const ready = account.verified && !hasErrors(validateLocation(form.location));
   const fullName = `${account.firstName} ${account.lastName}`.trim();
 
   function patchVerification(partial) {
@@ -86,7 +79,7 @@ export default function Register() {
     setErrors(next);
     if (hasErrors(next)) return;
     const result = register({
-      role: form.application.role,
+      role: 'user',
       firstName: account.firstName.trim(),
       lastName: account.lastName.trim(),
       email: account.email.trim(),
@@ -98,7 +91,7 @@ export default function Register() {
       setFormError(result.message);
       return;
     }
-    setDone({ role: form.application.role });
+    setDone(true);
   }
 
   if (done) {
@@ -110,7 +103,7 @@ export default function Register() {
         note="This prototype stores the account on this device only."
         viewTo="/profile"
         viewLabel="View Profile"
-        dashboardTo={dashboardPath(done.role)}
+        dashboardTo={dashboardPath()}
       />
     );
   }
@@ -130,7 +123,6 @@ export default function Register() {
           ],
         },
         { icon: MapPin, title: 'Location', rows: locationSummaryRows(form.location) },
-        { icon: UserRound, title: 'User Type', rows: [{ label: 'Register as', value: t(roles.find((role) => role.id === form.application.role)?.label || '') }] },
       ]}
     />
   );
@@ -184,23 +176,7 @@ export default function Register() {
             errors={errors}
             idPrefix="register"
             onChange={(next) => setForm((current) => ({ ...current, location: next }))}
-          >
-            <fieldset className="role-picker">
-              <legend>User Type</legend>
-              {roles.map((role) => (
-                <label key={role.id} className={form.application.role === role.id ? 'is-selected' : ''}>
-                  <input
-                    type="radio"
-                    name="role"
-                    value={role.id}
-                    checked={form.application.role === role.id}
-                    onChange={() => setForm((current) => ({ ...current, application: { role: role.id } }))}
-                  />
-                  {t(role.label)}
-                </label>
-              ))}
-            </fieldset>
-          </LocationDetailsStep>
+          />
           {formError && <p className="field-error">{formError}</p>}
           <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel="Create Account" />
         </>

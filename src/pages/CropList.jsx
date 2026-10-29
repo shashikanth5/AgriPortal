@@ -1,5 +1,6 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Leaf } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Button from '../components/common/Button';
 import CropCard from '../components/crops/CropCard';
 import ListingBanner from '../components/layout/ListingBanner';
 import { crops } from '../data/crops';
@@ -11,7 +12,12 @@ export default function CropList() {
   return (
     <div className="soft-page listing-page">
       <div className="wrap page-narrow">
-        <ListingBanner title="Apply Here" subtitle="To Cultivate the Crop" decorate />
+        <div className="listing-page-top">
+          <ListingBanner title="Apply Here" subtitle="To Cultivate the Crop" decorate />
+          <Button to="/farmer/apply-crop" icon={<Leaf size={16} />}>
+            Apply Here
+          </Button>
+        </div>
         <div className="crop-grid listing-grid">
           {crops.map((crop) => (
             <CropCard key={crop.id} crop={crop} />

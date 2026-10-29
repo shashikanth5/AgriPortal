@@ -5,11 +5,14 @@ import Button from '../common/Button';
 import { cropProgress } from '../../data/crops';
 import { formatNumber } from '../../utils/formatters';
 import { useAuth } from '../../context/AuthContext';
+import { useCropName } from '../../hooks/useCropName';
 
 export default function CropCard({ crop, showAction = true, onSelect, selected = false }) {
   const progress = cropProgress(crop);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const formatName = useCropName();
+  const label = formatName(crop);
 
   function apply() {
     const target = `/farmer/apply-crop?crop=${crop.id}`;
@@ -41,10 +44,10 @@ export default function CropCard({ crop, showAction = true, onSelect, selected =
       onClick={onSelect ? handleSelect : undefined}
       onKeyDown={onKeyDown}
     >
-      <img className="listing-thumb" src={crop.image} alt={`${crop.name} crop`} loading="lazy" />
+      <img className="listing-thumb" src={crop.image} alt={`${label} crop`} loading="lazy" />
       <div className="listing-body crop-card-body">
         <h3>
-          <Leaf size={16} aria-hidden="true" /> {crop.name}
+          <Leaf size={16} aria-hidden="true" /> {label}
         </h3>
         <div className="metric-row">
           <div className="metric metric-green">
@@ -62,11 +65,11 @@ export default function CropCard({ crop, showAction = true, onSelect, selected =
             </span>
           </div>
         </div>
-        <ProgressBar value={progress} label={`${crop.name} seed progress`} />
+        <ProgressBar value={progress} label={`${label} seed progress`} />
       </div>
       {showAction && (
         <Button className="listing-action" fullWidth icon={<Leaf size={16} />} onClick={apply}>
-          Apply for {crop.name}
+          Apply for {label}
         </Button>
       )}
     </article>

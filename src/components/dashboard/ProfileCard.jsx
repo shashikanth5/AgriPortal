@@ -16,7 +16,7 @@ export default function ProfileCard() {
         <h2>
           {user.firstName} {user.lastName}
         </h2>
-        <p>({user.role === 'buyer' ? 'Buyer' : user.role === 'seller' ? 'Seller' : 'User Name'})</p>
+        <p>{user.mobile}</p>
       </div>
       <div className="profile-actions">
         <Link to="/profile" className="btn btn-outline">

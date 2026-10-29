@@ -24,11 +24,12 @@ const items = [
   { to: '/farmer/crops', label: 'Apply for Cultivation', icon: Sprout },
   { to: '/farmer/cultivated-crops', label: 'Cultivated Crops', icon: ClipboardList },
   { to: '/mandis', label: 'Mandi List', icon: Store },
+  { to: '/mandis/register', label: 'Add Mandi', icon: Store },
   { to: '/storage', label: 'Godown & Cold Storage', icon: Warehouse },
-  { to: '/storage/register', label: 'Register Warehouse', icon: Warehouse },
+  { to: '/storage/register', label: 'Register your godowns and cold storage', icon: Warehouse },
   { to: '/marketplace', label: 'Marketplace', icon: Tag },
-  { to: '/buyer/buy-crop', label: 'Buy Crops', icon: ShoppingCart },
-  { to: '/seller/sell-crop', label: 'Sell Crops', icon: Tag },
+  { to: '/buyer/buy-crop', label: 'Crop Buying for Traders', icon: ShoppingCart },
+  { to: '/seller/sell-crop', label: 'Crop Selling for Traders', icon: Tag },
   { to: '/language', label: 'Language', icon: Languages },
   { to: '/contact', label: 'Contact Us', icon: Phone },
   { to: '/help', label: 'Help & Support', icon: Headphones },
@@ -62,7 +63,7 @@ export default function MobileMenu({ open, onClose }) {
         <div className="drawer-head">
           <div>
             <strong>{user ? `${user.firstName} ${user.lastName}` : 'AgriPortal'}</strong>
-            <span>{user ? user.role : 'Agriculture Services Portal'}</span>
+            <span>{user ? 'Signed in' : 'Agriculture Services Portal'}</span>
           </div>
           <button type="button" className="icon-btn light" onClick={onClose} aria-label={t('Close menu')}>
             <X size={20} />
@@ -71,7 +72,7 @@ export default function MobileMenu({ open, onClose }) {
         <ul>
           {user && (
             <li>
-              <NavLink to={dashboardPath(user.role)} onClick={onClose}>
+              <NavLink to={dashboardPath()} onClick={onClose}>
                 <ClipboardList size={18} /> {t('Dashboard')}
               </NavLink>
             </li>

@@ -8,18 +8,12 @@ import { useLanguage } from '../../context/LanguageContext';
 import { hasErrors, validateMobile, validatePassword } from '../../utils/validation';
 import { dashboardPath } from '../../utils/formatters';
 
-const roles = [
-  { id: 'farmer', label: 'Farmer' },
-  { id: 'seller', label: 'Seller' },
-  { id: 'buyer', label: 'Buyer' },
-];
-
 export default function LoginForm({ compact = false, redirectTo }) {
   const { t } = useLanguage();
   const { login } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [form, setForm] = useState({ mobile: '', password: '', role: 'farmer' });
+  const [form, setForm] = useState({ mobile: '', password: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
 
@@ -43,26 +37,11 @@ export default function LoginForm({ compact = false, redirectTo }) {
       return;
     }
     const redirect = redirectTo || params.get('redirect');
-    navigate(redirect || dashboardPath(form.role));
+    navigate(redirect || dashboardPath());
   }
 
   return (
     <form className={`stack login-form ${compact ? 'is-compact' : ''}`} onSubmit={submit} noValidate>
-      <fieldset className="role-picker">
-        <legend>Continue as</legend>
-        {roles.map((role) => (
-          <label key={role.id} className={form.role === role.id ? 'is-selected' : ''}>
-            <input
-              type="radio"
-              name="role"
-              value={role.id}
-              checked={form.role === role.id}
-              onChange={() => setForm({ ...form, role: role.id })}
-            />
-            {t(role.label)}
-          </label>
-        ))}
-      </fieldset>
       <Input
         label={t('Contact Number')}
         icon={Phone}

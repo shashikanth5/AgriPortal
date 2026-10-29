@@ -16,7 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { homeServices, howItWorks, portalStats, trustPoints } from '../data/content';
 import { marketplaceListings } from '../data/marketplace';
-import { dashboardPath, formatNumber } from '../utils/formatters';
+import { formatNumber } from '../utils/formatters';
 
 const icons = {
   sprout: Sprout,
@@ -40,43 +40,33 @@ export default function Home() {
   return (
     <div className="home-page">
       <section className="hero">
-        <img src="/images/hero-farm.jpg" alt="Green crop rows in a cultivated field" />
+        <img src="/images/hero-farm.jpg" alt="Lush green paddy fields at sunrise" />
         <div className="hero-shade" />
-        <div className="wrap hero-content">
+        <div className={`wrap hero-content ${user ? 'is-centered' : ''}`}>
           <div className="hero-copy">
-            <p className="eyebrow">
-              <ShieldCheck size={16} /> Government-style agriculture services portal prototype
-            </p>
             <h1>
               <span>{t('Empowering Farmers. Connecting Markets.')}</span>
               <span>{t('Growing India.')}</span>
             </h1>
+            <p className="hero-lede">
+              Apply for crop cultivation, trade in the marketplace, find nearby mandis, and book warehouse
+              storage — all in one place for farmers and traders.
+            </p>
             <div className="hero-cta">
-              <Button to="/farmer/crops" icon={<Sprout size={18} />}>
-                {t('Apply for Crop Cultivation')}
-              </Button>
-              <Button to="/marketplace" variant="light">
-                {t('Explore Marketplace')}
+              <Button to="/farmer/crops" className="hero-apply-btn" icon={<Sprout size={22} />}>
+                Apply Here
               </Button>
             </div>
           </div>
-          <aside className="hero-login" aria-label={user ? 'Account' : 'Login'}>
-            {user ? (
-              <div className="hero-login-panel stack">
-                <h2>Welcome, {user.firstName}</h2>
-                <p className="muted">Continue to your {user.role} workspace.</p>
-                <Button to={dashboardPath(user.role)} fullWidth>
-                  {t('Dashboard')}
-                </Button>
-              </div>
-            ) : (
+          {!user && (
+            <aside className="hero-login" aria-label="Login">
               <div className="hero-login-panel">
                 <h2>{t('Login')}</h2>
-                <p className="muted">Choose a role and continue to your workspace.</p>
+                <p className="muted">Sign in with your mobile number to continue.</p>
                 <LoginForm compact />
               </div>
-            )}
-          </aside>
+            </aside>
+          )}
         </div>
       </section>
 

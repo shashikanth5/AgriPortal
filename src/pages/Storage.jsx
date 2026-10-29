@@ -79,7 +79,7 @@ export default function Storage() {
       <div className="wrap">
         <div className="listing-page-top">
           <ListingBanner title="Godown & Cold Storage" subtitle="Warehouse, godown, and cold storage capacity near agricultural markets." decorate />
-          <Button to="/storage/register">Register warehouse</Button>
+          <Button to="/storage/register">Register your godowns and cold storage</Button>
         </div>
         <div className="filter-panel">
           <LocationSelector
@@ -104,7 +104,7 @@ export default function Storage() {
               const occupied = occupiedPercent(facility);
               return (
                 <article key={facility.id} className="listing-card storage-card">
-                  <img className="listing-thumb" src="/images/services/service-storage.jpg" alt="" />
+                  <img className="listing-thumb" src={facility.image || '/images/storage/storage-01.jpg'} alt="" loading="lazy" />
                   <div className="listing-body storage-card-body">
                     <div className="listing-top storage-type-row">
                       <p className="storage-type">{facility.type}</p>
@@ -151,7 +151,7 @@ export default function Storage() {
             <p>Capacity: {active.capacity}</p>
             <p>Available capacity: {active.available}</p>
             <p>Temperature: {active.temperature}</p>
-            {active.suitableCrops ? <p>Suitable for: {active.suitableCrops}</p> : null}
+            <p>Suitable for Which Crops: {active.suitableCrops || 'Not recorded'}</p>
             <p>
               <Phone size={16} /> {active.contact}
             </p>

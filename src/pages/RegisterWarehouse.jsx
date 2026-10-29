@@ -10,6 +10,7 @@ import ApplicationSummary, { locationSummaryRows } from '../components/forms/App
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
 import { availabilityOptions, storageTypes } from '../data/storage';
+import { storageImageFor } from '../data/stateHubs';
 import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
@@ -57,7 +58,7 @@ export default function RegisterWarehouse() {
       suitableCrops: '',
     },
   });
-  usePageMeta('Register Warehouse | AgriPortal', 'Register a godown, warehouse, or cold storage facility.');
+  usePageMeta('Register your godowns and cold storage | AgriPortal', 'Register a godown, warehouse, or cold storage facility.');
 
   const detailsReady = !required(form.application.name)
     && !required(form.application.type)
@@ -112,6 +113,7 @@ export default function RegisterWarehouse() {
       userId: user.id,
       name: form.application.name.trim(),
       type: form.application.type,
+      image: storageImageFor(form.application.type, Date.now()),
       location: form.location,
       capacity: `${form.application.capacity} MT`,
       available: `${form.application.available} MT`,
@@ -135,7 +137,7 @@ export default function RegisterWarehouse() {
         message="Your warehouse registration has been saved and is pending verification."
         viewTo="/storage"
         viewLabel="View Warehouses"
-        dashboardTo={dashboardPath(user.role)}
+        dashboardTo={dashboardPath()}
       />
     );
   }
@@ -175,7 +177,7 @@ export default function RegisterWarehouse() {
     <MultiStepForm
       step={step}
       image="/images/services/service-storage.jpg"
-      title="Warehouse Registration"
+      title="Register your godowns and cold storage"
       subtitle="Register a godown, warehouse, or cold storage facility"
       onSubmit={step === 2 ? submit : (event) => event.preventDefault()}
       summary={summary}
@@ -216,7 +218,7 @@ export default function RegisterWarehouse() {
             </div>
             <Input label="Google Location" icon={MapPin} placeholder="Place name or map description" value={form.application.googleLocation} error={errors.googleLocation} onChange={(event) => patchApplication({ googleLocation: event.target.value })} />
             <Input
-              label="Suitable for Which Crops?"
+              label="Suitable for Which Crops"
               icon={Leaf}
               placeholder="e.g. Paddy, Cotton, Chilli"
               value={form.application.suitableCrops}

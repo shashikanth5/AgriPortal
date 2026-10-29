@@ -3,15 +3,17 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Clock, MapPin, Phone, Search } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
+import Button from '../components/common/Button';
 import LocationSelector from '../components/layout/LocationSelector';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
-import { mandis } from '../data/mandis';
+import { mandis as sampleMandis } from '../data/mandis';
 import { crops } from '../data/crops';
+import { useCropName } from '../hooks/useCropName';
 import { emptyLocation, formatLocation, samePlace } from '../data/locations';
-import { formatInr } from '../utils/formatters';
 import { usePageMeta } from '../utils/usePageMeta';
 import { useAuth } from '../context/AuthContext';
+import { usePortal } from '../context/PortalContext';
 import EmptyState from '../components/common/EmptyState';
 import ListingBanner from '../components/layout/ListingBanner';
 
@@ -19,17 +21,21 @@ const statusTone = { Open: 'success', Auction: 'info', Closed: 'danger' };
 
 export default function Mandis() {
   const { user } = useAuth();
+  const { mandis: userMandis = [] } = usePortal();
+  const formatName = useCropName();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [filters, setFilters] = useState({ search: '', crop: '', location: { ...emptyLocation } });
   const [active, setActive] = useState(null);
-  usePageMeta('Mandi List | AgriPortal', 'Search agricultural market yards, opening times, and indicative crop prices.');
+  usePageMeta('Mandi List | AgriPortal', 'Search agricultural market yards, opening times, and crops regularly sold.');
+
+  const allMandis = useMemo(() => [...userMandis, ...sampleMandis], [userMandis]);
 
   useEffect(() => {
     if (!user) return;
-    const selected = mandis.find((mandi) => mandi.id === params.get('mandi'));
+    const selected = allMandis.find((mandi) => mandi.id === params.get('mandi'));
     if (selected) setActive(selected);
-  }, [user, params]);
+  }, [user, params, allMandis]);
 
   function openMandi(mandi) {
     if (!user) {
@@ -49,24 +55,27 @@ export default function Mandis() {
 
   const results = useMemo(
     () =>
-      mandis.filter((mandi) => {
+      allMandis.filter((mandi) => {
         if (!samePlace(mandi.location, filters.location, 'state')) return false;
         if (!samePlace(mandi.location, filters.location, 'district')) return false;
         if (!samePlace(mandi.location, filters.location, 'subDistrict')) return false;
-        if (filters.crop && !mandi.crops.some((crop) => crop.name === filters.crop)) return false;
+        if (filters.crop && !(mandi.crops || []).some((crop) => crop.name === filters.crop)) return false;
         if (filters.search) {
           const blob = `${mandi.name} ${formatLocation(mandi.location)}`.toLowerCase();
           if (!blob.includes(filters.search.toLowerCase())) return false;
         }
         return true;
       }),
-    [filters],
+    [allMandis, filters],
   );
 
   return (
     <div className="soft-page listing-page">
       <div className="wrap">
-        <ListingBanner title="Mandi List" subtitle="Market status, opening time, and today’s indicative prices." decorate />
+        <div className="listing-page-top">
+          <ListingBanner title="Mandi List" subtitle="Market status, opening time, and crops regularly sold." decorate />
+          <Button to="/mandis/register">Add Mandi</Button>
+        </div>
         <div className="filter-panel">
           <Input label="Search" icon={Search} value={filters.search} placeholder="Search mandi or place" onChange={(event) => setFilters({ ...filters, search: event.target.value })} />
           <LocationSelector
@@ -79,7 +88,7 @@ export default function Mandis() {
             onChange={(location) => setFilters({ ...filters, location })}
           />
           <div className="filter-grid">
-            <Select label="Crop" value={filters.crop} options={crops.map((crop) => crop.name)} onChange={(event) => setFilters({ ...filters, crop: event.target.value })} />
+            <Select label="Crop" value={filters.crop} options={crops.map((crop) => ({ value: crop.name, label: formatName(crop) }))} onChange={(event) => setFilters({ ...filters, crop: event.target.value })} />
           </div>
         </div>
         {results.length === 0 ? (
@@ -88,7 +97,7 @@ export default function Mandis() {
           <div className="card-grid listing-grid">
             {results.map((mandi) => (
               <article key={mandi.id} className="listing-card mandi-card">
-                <img className="listing-thumb" src="/images/services/service-mandi.jpg" alt="" />
+                <img className="listing-thumb" src={mandi.image || '/images/mandis/mandi-01.jpg'} alt="" loading="lazy" />
                 <div className="listing-body mandi-card-body">
                   <div className="listing-top">
                     <h2>{mandi.name}</h2>
@@ -112,17 +121,17 @@ export default function Mandis() {
                       </span>
                     </div>
                   </div>
-                  <ul className="mandi-prices">
-                    {mandi.crops.map((crop) => (
-                      <li key={crop.name}>
-                        <img src={crops.find((item) => item.name === crop.name)?.image || '/images/crops/paddy.jpg'} alt="" />
-                        <span>
-                          <strong>{crop.name}</strong>
-                          <small>{formatInr(crop.price)} / Quintal</small>
+                  <div className="mandi-crops">
+                    <small>Crops regularly sold</small>
+                    <div className="mandi-crop-tags">
+                      {(mandi.crops || []).map((crop) => (
+                        <span key={crop.name} className="mandi-crop-tag">
+                          <img src={crops.find((item) => item.name === crop.name)?.image || '/images/crops/paddy.jpg'} alt="" />
+                          {formatName(crop.name)}
                         </span>
-                      </li>
-                    ))}
-                  </ul>
+                      ))}
+                    </div>
+                  </div>
                 </div>
                 <button type="button" className="btn btn-primary listing-action" onClick={() => openMandi(mandi)}>
                   View mandi
@@ -140,15 +149,7 @@ export default function Mandis() {
               <Phone size={16} /> {active.contact}
             </p>
             <p>Distance: {active.distanceKm} km · Status: {active.status}</p>
-            <ul className="price-list">
-              {active.crops.map((crop) => (
-                <li key={crop.name}>
-                  <span>{crop.name}</span>
-                  <strong>{formatInr(crop.price)} / Quintal</strong>
-                </li>
-              ))}
-            </ul>
-            <p className="field-hint">Prices are sample market figures for this prototype.</p>
+            <p>Crops regularly sold: {(active.crops || []).map((crop) => formatName(crop.name)).join(', ') || 'Not recorded'}</p>
           </div>
         )}
       </Modal>

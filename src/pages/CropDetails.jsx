@@ -6,15 +6,18 @@ import { formatLocation } from '../data/locations';
 import { usePageMeta } from '../utils/usePageMeta';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
+import { useCropName } from '../hooks/useCropName';
 
 export default function CropDetails() {
   const { id } = useParams();
   const crop = getCrop(id);
   const { user } = useAuth();
   const { applications } = usePortal();
+  const formatName = useCropName();
   const mine = applications.filter((item) => item.userId === user?.id && item.cropId === id);
+  const label = formatName(crop);
   usePageMeta(
-    crop ? `${crop.name} Cultivation Details | AgriPortal` : 'Crop Details | AgriPortal',
+    crop ? `${label} Cultivation Details | AgriPortal` : 'Crop Details | AgriPortal',
     'Cultivated acres, approval status, survey numbers, and insurance for this crop.',
   );
 
@@ -30,10 +33,10 @@ export default function CropDetails() {
   return (
     <div className="soft-page form-scene" style={{ '--form-photo': 'url("/images/services/service-approvals.jpg")' }}>
       <article className="wrap detail-layout">
-        <img src={crop.image} alt={`${crop.name}`} />
+        <img src={crop.image} alt={label} />
         <div className="surface-card stack">
           <div className="split-line">
-            <h1>{crop.name}</h1>
+            <h1>{label}</h1>
             <CropStatusBadge status={crop.status} />
           </div>
           <dl className="detail-list">

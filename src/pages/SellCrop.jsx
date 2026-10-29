@@ -10,7 +10,8 @@ import LocationDetailsStep from '../components/forms/LocationDetailsStep';
 import ApplicationSummary, { locationSummaryRows } from '../components/forms/ApplicationSummary';
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
-import { crops, quantityUnits } from '../data/crops';
+import { crops, formatCropName, quantityUnits } from '../data/crops';
+
 import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
@@ -50,9 +51,9 @@ export default function SellCrop() {
       description: '',
     },
   });
-  usePageMeta('Crop Selling | AgriPortal', 'Register a crop for sale and connect with verified buyers.');
+  usePageMeta('Crop Selling for Traders | AgriPortal', 'Register a crop for sale and connect with verified buyers.');
 
-  const cropName = crops.find((item) => item.id === form.application.crop)?.name || '';
+  const cropName = formatCropName(crops.find((item) => item.id === form.application.crop), form.location);
   const detailsReady = !required(form.application.company)
     && !required(form.application.crop)
     && !validatePositive(form.application.quantity, 'Quantity')
@@ -105,7 +106,7 @@ export default function SellCrop() {
       id: number,
       userId: user.id,
       cropId: form.application.crop,
-      crop: cropName,
+      crop: crops.find((item) => item.id === form.application.crop)?.name || cropName,
       quantity: Number(form.application.quantity),
       unit: form.application.unit,
       price: Number(form.application.price),
@@ -169,7 +170,7 @@ export default function SellCrop() {
     <MultiStepForm
       step={step}
       image="/images/services/service-selling.jpg"
-      title="Crop Selling"
+      title="Crop Selling for Traders"
       subtitle="Register your crop and connect with buyers"
       onSubmit={step === 2 ? submit : (event) => event.preventDefault()}
       summary={summary}
@@ -206,7 +207,7 @@ export default function SellCrop() {
               value={form.application.crop}
               selectedLabel={cropName}
               error={errors.crop}
-              options={crops.map((crop) => ({ id: crop.id, label: crop.name }))}
+              options={crops.map((crop) => ({ id: crop.id, label: formatCropName(crop, form.location) }))}
               onChange={(item) => patchApplication({ crop: item?.id || '' })}
             />
             <div className="grid-2">

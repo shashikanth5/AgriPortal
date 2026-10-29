@@ -50,7 +50,7 @@ export default function Profile() {
         <LocationSelector value={form.location} errors={errors} idPrefix="profile" onChange={(location) => setForm({ ...form, location })} />
         {saved && <p className="success-text">Profile updated on this device.</p>}
         <Button type="submit">Save profile</Button>
-        <Button to={dashboardPath(user?.role)} variant="outline">Back to dashboard</Button>
+        <Button to={dashboardPath()} variant="outline">Back to dashboard</Button>
       </form>
     </div>
   );

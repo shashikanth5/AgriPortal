@@ -26,7 +26,7 @@ export default function BuyerDashboard() {
           <DashboardLink to="/" icon={Home}>Home</DashboardLink>
           <DashboardLink to="/buyer/buy-crop" icon={ShoppingCart}>Buyer Requirements</DashboardLink>
           <DashboardLink to="/marketplace?mode=sell" icon={Store}>Active Requests / Marketplace</DashboardLink>
-          <DashboardLink to="/storage/register" icon={Warehouse}>Register warehouse</DashboardLink>
+          <DashboardLink to="/storage/register" icon={Warehouse}>Register your godowns and cold storage</DashboardLink>
           <DashboardLink to="/help" icon={Headphones}>Support</DashboardLink>
         </div>
         <section className="surface-card stack">

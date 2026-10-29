@@ -32,8 +32,6 @@ export function applicationNumber(prefix = 'AGR') {
   return `${prefix}-2026-${serial}`;
 }
 
-export function dashboardPath(role) {
-  if (role === 'buyer') return '/buyer/dashboard';
-  if (role === 'seller') return '/seller/dashboard';
+export function dashboardPath() {
   return '/farmer/dashboard';
 }

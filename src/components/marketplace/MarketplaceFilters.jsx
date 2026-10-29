@@ -4,8 +4,10 @@ import Select from '../common/Select';
 import LocationSelector from '../layout/LocationSelector';
 import { crops } from '../../data/crops';
 import { emptyLocation } from '../../data/locations';
+import { useCropName } from '../../hooks/useCropName';
 
 export default function MarketplaceFilters({ filters, onChange }) {
+  const formatName = useCropName();
   function update(partial) {
     onChange({ ...filters, ...partial });
   }
@@ -29,7 +31,7 @@ export default function MarketplaceFilters({ filters, onChange }) {
         onChange={(location) => update({ location })}
       />
       <div className="filter-grid">
-        <Select label="Crop" value={filters.crop} options={crops.map((crop) => ({ value: crop.id, label: crop.name }))} onChange={(event) => update({ crop: event.target.value })} />
+        <Select label="Crop" value={filters.crop} options={crops.map((crop) => ({ value: crop.id, label: formatName(crop) }))} onChange={(event) => update({ crop: event.target.value })} />
         <Input label="Minimum quantity" inputMode="decimal" value={filters.quantity} onChange={(event) => update({ quantity: event.target.value })} />
         <Input label="Maximum price / quintal" inputMode="decimal" value={filters.maxPrice} onChange={(event) => update({ maxPrice: event.target.value })} />
       </div>

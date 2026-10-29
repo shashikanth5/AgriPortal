@@ -14,7 +14,7 @@ export default function FarmerDashboard() {
   const { user } = useAuth();
   const { applications } = usePortal();
   const mine = applications.filter((item) => item.userId === user?.id);
-  usePageMeta('Farmer Dashboard | AgriPortal', 'Farmer workspace for cultivation, mandis, storage, and marketplace services.');
+  usePageMeta('Dashboard | AgriPortal', 'Workspace for cultivation, mandis, storage, and marketplace services.');
 
   return (
     <div className="soft-page">
@@ -25,8 +25,9 @@ export default function FarmerDashboard() {
           <DashboardLink to="/farmer/crops" icon={Sprout}>Apply here to cultivate the crop</DashboardLink>
           <DashboardLink to="/farmer/cultivated-crops" icon={ClipboardList}>Already cultivated crops list</DashboardLink>
           <DashboardLink to="/mandis" icon={Store}>Mandis list</DashboardLink>
+          <DashboardLink to="/mandis/register" icon={Store}>Add Mandi</DashboardLink>
           <DashboardLink to="/storage" icon={Warehouse}>Godown & Cold Storage list</DashboardLink>
-          <DashboardLink to="/storage/register" icon={Warehouse}>Register warehouse</DashboardLink>
+          <DashboardLink to="/storage/register" icon={Warehouse}>Register your godowns and cold storage</DashboardLink>
         </div>
 
         <section className="trade-section">

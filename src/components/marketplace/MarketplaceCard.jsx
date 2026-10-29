@@ -3,9 +3,11 @@ import Button from '../common/Button';
 import Badge from '../common/Badge';
 import { formatDate, formatInr, formatNumber } from '../../utils/formatters';
 import { getCrop } from '../../data/crops';
+import { useCropName } from '../../hooks/useCropName';
 
 export default function MarketplaceCard({ listing, onRequest }) {
   const crop = getCrop(listing.cropId);
+  const formatName = useCropName();
   return (
     <article className="listing-card market-card">
       <img className="listing-thumb" src={crop?.image || '/images/crops/paddy.jpg'} alt="" loading="lazy" />
@@ -18,7 +20,7 @@ export default function MarketplaceCard({ listing, onRequest }) {
             </span>
           )}
         </div>
-        <h3>{listing.crop}</h3>
+        <h3>{formatName(crop || listing.crop)}</h3>
         <div className="metric-row">
           <div className="metric metric-green">
             <span>

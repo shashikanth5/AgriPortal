@@ -65,15 +65,15 @@ export function AuthProvider({ children }) {
     return { ok: true, user: session };
   }
 
-  function login({ mobile, password, role }) {
+  function login({ mobile, password }) {
     const found = users.find((item) => item.mobile === mobile && item.password === password);
     if (found) {
-      const session = publicUser({ ...found, role: role || found.role });
+      const session = publicUser({ ...found, role: 'user' });
       setUser(session);
       return { ok: true, user: session };
     }
     if (mobile === demoUser.mobile && password === demoUser.password) {
-      const session = publicUser({ ...demoUser, role });
+      const session = publicUser({ ...demoUser, role: 'user' });
       setUser(session);
       return { ok: true, user: session };
     }

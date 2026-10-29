@@ -12,7 +12,7 @@ import LocationDetailsStep from '../components/forms/LocationDetailsStep';
 import ApplicationSummary, { locationSummaryRows } from '../components/forms/ApplicationSummary';
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
-import { crops, insuranceOptions, getCrop } from '../data/crops';
+import { crops, formatCropName, insuranceOptions, getCrop } from '../data/crops';
 import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
@@ -54,7 +54,10 @@ export default function ApplyCrop() {
 
   usePageMeta('Apply for Crop Cultivation | AgriPortal', 'Submit a crop cultivation application with survey numbers, acres, and insurance.');
 
-  const cropName = useMemo(() => getCrop(form.application.crop)?.name || '', [form.application.crop]);
+  const cropName = useMemo(
+    () => formatCropName(getCrop(form.application.crop), form.location),
+    [form.application.crop, form.location],
+  );
   const locationErrors = validateLocation(form.location);
   const surveyError = surveys.some((item) => !item.value.trim()) ? 'Enter every survey number or remove the empty row' : '';
   const ready = form.verification.verified

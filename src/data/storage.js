@@ -1,11 +1,15 @@
+import { buildStateWarehouses, storageImageFor } from './stateHubs';
+
 export const storageTypes = ['Godown', 'Cold Storage', 'Warehouse'];
 export const availabilityOptions = ['Available', 'Limited', 'Full'];
 
-export const storageFacilities = [
+/** Extra featured facilities (in addition to one per state). */
+const featuredFacilities = [
   {
     id: 'hyd-cold',
     name: 'Hyderabad Agri Cold Storage',
     type: 'Cold Storage',
+    image: storageImageFor('Cold Storage', 0),
     location: { state: 'Telangana', district: 'Hyderabad', mandal: 'Secunderabad', village: 'Bowenpally' },
     capacity: '8,000 MT',
     available: '2,400 MT',
@@ -13,11 +17,13 @@ export const storageFacilities = [
     contact: '+91 9876501122',
     distanceKm: 18,
     availability: 'Available',
+    suitableCrops: 'Vegetables, Fruits, Chickpea',
   },
   {
     id: 'warangal-godown',
     name: 'Warangal State Godown',
     type: 'Godown',
+    image: storageImageFor('Godown', 0),
     location: { state: 'Telangana', district: 'Warangal', mandal: 'Warangal', village: 'Hanamkonda' },
     capacity: '12,000 MT',
     available: '1,100 MT',
@@ -25,11 +31,13 @@ export const storageFacilities = [
     contact: '+91 9848012345',
     distanceKm: 8,
     availability: 'Limited',
+    suitableCrops: 'Paddy, Maize, Cotton',
   },
   {
     id: 'khammam-warehouse',
     name: 'Khammam Rural Warehouse',
     type: 'Warehouse',
+    image: storageImageFor('Warehouse', 0),
     location: { state: 'Telangana', district: 'Khammam', mandal: 'Khammam Urban', village: 'Danavaigudem' },
     capacity: '5,500 MT',
     available: '0 MT',
@@ -37,11 +45,13 @@ export const storageFacilities = [
     contact: '+91 9700011223',
     distanceKm: 42,
     availability: 'Full',
+    suitableCrops: 'Paddy, Cotton, Chilli',
   },
   {
     id: 'nizamabad-cold',
     name: 'Nizamabad Cold Chain Hub',
     type: 'Cold Storage',
+    image: storageImageFor('Cold Storage', 1),
     location: { state: 'Telangana', district: 'Nizamabad', mandal: 'Armoor', village: 'Armoor' },
     capacity: '3,200 MT',
     available: '900 MT',
@@ -49,11 +59,13 @@ export const storageFacilities = [
     contact: '+91 9988776655',
     distanceKm: 34,
     availability: 'Available',
+    suitableCrops: 'Vegetables, Turmeric, Fruits',
   },
   {
     id: 'guntur-warehouse',
     name: 'Guntur Produce Warehouse',
     type: 'Warehouse',
+    image: storageImageFor('Warehouse', 1),
     location: { state: 'Andhra Pradesh', district: 'Guntur', mandal: 'Tenali', village: 'Angalakuduru' },
     capacity: '9,000 MT',
     available: '3,600 MT',
@@ -61,11 +73,13 @@ export const storageFacilities = [
     contact: '+91 9866123400',
     distanceKm: 70,
     availability: 'Available',
+    suitableCrops: 'Chilli, Cotton, Paddy',
   },
   {
     id: 'nandyal-godown',
     name: 'Nandyal Grain Godown',
     type: 'Godown',
+    image: storageImageFor('Godown', 1),
     location: { state: 'Andhra Pradesh', district: 'Kurnool', mandal: 'Nandyal', village: 'Banaganapalle' },
     capacity: '6,400 MT',
     available: '480 MT',
@@ -73,11 +87,13 @@ export const storageFacilities = [
     contact: '+91 9440019988',
     distanceKm: 95,
     availability: 'Limited',
+    suitableCrops: 'Paddy, Groundnut, Chickpea',
   },
   {
     id: 'raichur-cold',
     name: 'Raichur Horticulture Cold Storage',
     type: 'Cold Storage',
+    image: storageImageFor('Cold Storage', 0),
     location: { state: 'Karnataka', district: 'Raichur', mandal: 'Manvi', village: 'Kavital' },
     capacity: '2,800 MT',
     available: '1,250 MT',
@@ -85,11 +101,13 @@ export const storageFacilities = [
     contact: '+91 9900099887',
     distanceKm: 140,
     availability: 'Available',
+    suitableCrops: 'Fruits, Vegetables, Flowers',
   },
   {
     id: 'nagpur-warehouse',
     name: 'Nagpur Central Warehouse',
     type: 'Warehouse',
+    image: storageImageFor('Warehouse', 0),
     location: { state: 'Maharashtra', district: 'Nagpur', mandal: 'Kalmeshwar', village: 'Mohpa' },
     capacity: '15,000 MT',
     available: '4,200 MT',
@@ -97,5 +115,8 @@ export const storageFacilities = [
     contact: '+91 9823011122',
     distanceKm: 230,
     availability: 'Available',
+    suitableCrops: 'Cotton, Soybean, Orange',
   },
 ];
+
+export const storageFacilities = [...buildStateWarehouses(), ...featuredFacilities];
