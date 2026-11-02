@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ChevronDown, MapPin, Menu, UserRound } from 'lucide-react';
+import { ChevronDown, MapPin, Menu, Search, UserRound } from 'lucide-react';
 import Logo from '../common/Logo';
 import MobileMenu from './MobileMenu';
 import { LocationModal } from './LocationSelector';
@@ -12,6 +12,7 @@ import { dashboardPath } from '../../utils/formatters';
 const serviceLinks = [
   { to: '/services', label: 'All services' },
   { to: '/farmer/crops', label: 'Crop Cultivation' },
+  { to: '/search-application', label: 'Search Application Number' },
   { to: '/buyer/buy-crop', label: 'Crop Buying for Traders' },
   { to: '/seller/sell-crop', label: 'Crop Selling for Traders' },
   { to: '/mandis', label: 'Mandi Information' },
@@ -50,16 +51,25 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <button
-          type="button"
-          className="menu-toggle"
-          aria-label={t('Open menu')}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(true)}
-        >
-          <Menu size={22} />
-          <span>{t('Menu')}</span>
-        </button>
+        <div className="header-menu-group">
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-label={t('Open menu')}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu size={22} />
+            <span>{t('Menu')}</span>
+          </button>
+          <Link
+            to="/search-application"
+            className="header-search-btn"
+            aria-label={t('Search Application Number')}
+          >
+            <Search size={22} />
+          </Link>
+        </div>
 
         <Link to="/" className="brand-link" aria-label="AgriPortal home">
           <Logo compact />

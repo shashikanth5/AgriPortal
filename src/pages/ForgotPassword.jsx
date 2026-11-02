@@ -5,6 +5,7 @@ import FormShell from '../components/layout/FormShell';
 import Input from '../components/common/Input';
 import OtpField from '../components/common/OtpField';
 import Button from '../components/common/Button';
+import SubmitConfirmation from '../components/forms/SubmitConfirmation';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../utils/usePageMeta';
 import { hasErrors, validateMobile, validatePassword } from '../utils/validation';
@@ -13,6 +14,7 @@ export default function ForgotPassword() {
   const { resetPassword } = useAuth();
   const [otpVerified, setOtpVerified] = useState(false);
   const [done, setDone] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   const [formError, setFormError] = useState('');
   const [errors, setErrors] = useState({});
   const [form, setForm] = useState({ mobile: '', otp: '', password: '', confirm: '' });
@@ -27,7 +29,7 @@ export default function ForgotPassword() {
       confirm: form.password !== form.confirm ? 'Passwords do not match' : '',
     };
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next) || !confirmed) return;
     const result = resetPassword(form.mobile, form.password);
     if (!result.ok) {
       setFormError(result.message);
@@ -71,9 +73,16 @@ export default function ForgotPassword() {
           <Input label="Confirm password" icon={Lock} type="password" value={form.confirm} error={errors.confirm} onChange={(event) => setForm({ ...form, confirm: event.target.value })} />
           {formError && <p className="field-error">{formError}</p>}
           <p className="field-hint">The demo login password cannot be changed. Register an account to try reset.</p>
-          <Button type="submit" fullWidth>
-            Reset password
-          </Button>
+          <div className="submit-block">
+            <SubmitConfirmation
+              id="forgot-submit-confirm"
+              confirmed={confirmed}
+              onChange={setConfirmed}
+            />
+            <Button type="submit" fullWidth disabled={!confirmed}>
+              Reset password
+            </Button>
+          </div>
           <p className="center-links">
             <Link to="/login">Back to login</Link>
           </p>

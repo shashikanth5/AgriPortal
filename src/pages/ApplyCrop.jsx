@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { BadgeCheck, ChevronDown, Hash, Leaf, MapPin, Plus, Ruler, Shield, Sprout, Trash2 } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
+import SearchSelect from '../components/common/SearchSelect';
 import Modal from '../components/common/Modal';
 import CropCard from '../components/crops/CropCard';
 import Button from '../components/common/Button';
@@ -12,7 +13,7 @@ import LocationDetailsStep from '../components/forms/LocationDetailsStep';
 import ApplicationSummary, { locationSummaryRows } from '../components/forms/ApplicationSummary';
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
-import { crops, formatCropName, insuranceOptions, getCrop } from '../data/crops';
+import { crops, formatCropName, getSurveyNumberOptions, insuranceOptions, getCrop } from '../data/crops';
 import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
@@ -28,7 +29,7 @@ function seedLocation(user, portalLocation) {
 
 export default function ApplyCrop() {
   const { user } = useAuth();
-  const { addApplication, location } = usePortal();
+  const { addApplication, applications = [], location } = usePortal();
   const [params] = useSearchParams();
   const preset = getCrop(params.get('crop'));
   const [step, setStep] = useState(1);
@@ -58,8 +59,16 @@ export default function ApplyCrop() {
     () => formatCropName(getCrop(form.application.crop), form.location),
     [form.application.crop, form.location],
   );
+  const surveyOptions = useMemo(
+    () => getSurveyNumberOptions(applications.flatMap((item) => item.surveyNumbers || [])),
+    [applications],
+  );
   const locationErrors = validateLocation(form.location);
-  const surveyError = surveys.some((item) => !item.value.trim()) ? 'Enter every survey number or remove the empty row' : '';
+  const surveyError = surveys.some((item) => !item.value.trim())
+    ? 'Select every survey number or remove the empty row'
+    : surveys.some((item, index) => surveys.findIndex((row) => row.value === item.value) !== index)
+      ? 'Each survey number can be selected only once'
+      : '';
   const ready = form.verification.verified
     && !hasErrors(locationErrors)
     && !required(form.application.crop)
@@ -117,7 +126,7 @@ export default function ApplyCrop() {
       <SuccessScreen
         image="/images/services/service-cultivation.jpg"
         number={done.id}
-        viewTo="/farmer/dashboard"
+        viewTo={`/farmer/applications/${done.id}`}
         dashboardTo="/farmer/dashboard"
       />
     );
@@ -221,26 +230,38 @@ export default function ApplyCrop() {
             </Modal>
             <h3 className="section-label"><Hash size={18} /> Survey Numbers</h3>
             <div className="stack">
-              {surveys.map((survey, index) => (
-                <div className="survey-row" key={survey.id}>
-                  <Hash size={18} aria-hidden="true" />
-                  <Input
-                    label={`Survey Number ${index + 1}`}
-                    placeholder={`Enter Survey Number ${index + 1}`}
-                    value={survey.value}
-                    onChange={(event) => setSurveys((current) => current.map((item) => (item.id === survey.id ? { ...item, value: event.target.value } : item)))}
-                  />
-                  <button
-                    type="button"
-                    className="icon-btn danger"
-                    aria-label={`Remove survey number ${index + 1}`}
-                    disabled={surveys.length === 1}
-                    onClick={() => setSurveys((current) => current.filter((item) => item.id !== survey.id))}
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-              ))}
+              {surveys.map((survey, index) => {
+                const taken = new Set(surveys.filter((item) => item.id !== survey.id).map((item) => item.value).filter(Boolean));
+                const options = surveyOptions.filter((option) => option.id === survey.value || !taken.has(option.id));
+                return (
+                  <div className="survey-row" key={survey.id}>
+                    <Hash size={18} aria-hidden="true" />
+                    <SearchSelect
+                      id={`survey-${survey.id}`}
+                      label={`Survey Number ${index + 1}`}
+                      placeholder="Search or select survey number"
+                      value={survey.value}
+                      selectedLabel={survey.value}
+                      options={options}
+                      autoComplete="off"
+                      emptyText="No matching survey numbers"
+                      noOptionsText="No survey numbers available"
+                      hint={index === 0 ? 'Type to search, then select from the list' : ''}
+                      error={showErrors && !survey.value.trim() ? 'Select a survey number' : ''}
+                      onChange={(item) => setSurveys((current) => current.map((row) => (row.id === survey.id ? { ...row, value: item?.id || '' } : row)))}
+                    />
+                    <button
+                      type="button"
+                      className="icon-btn danger"
+                      aria-label={`Remove survey number ${index + 1}`}
+                      disabled={surveys.length === 1}
+                      onClick={() => setSurveys((current) => current.filter((item) => item.id !== survey.id))}
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
+                );
+              })}
               {errors.surveys && <p className="field-error">{errors.surveys}</p>}
               <button type="button" className="add-row" onClick={() => setSurveys((current) => [...current, { id: createId('sv'), value: '' }])}>
                 <Plus size={18} /> Add Survey Number

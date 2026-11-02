@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BadgeCheck, Building2, FileText, Leaf, MapPin, Thermometer, Warehouse } from 'lucide-react';
+import { BadgeCheck, Building2, FileText, Leaf, MapPin, Ruler, Scale, Thermometer, Warehouse } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
 import FileUpload from '../components/common/FileUpload';
@@ -9,7 +9,7 @@ import LocationDetailsStep from '../components/forms/LocationDetailsStep';
 import ApplicationSummary, { locationSummaryRows } from '../components/forms/ApplicationSummary';
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
-import { availabilityOptions, storageTypes } from '../data/storage';
+import { squareFeetOptions, storageTypes, temperatureOptions } from '../data/storage';
 import { storageImageFor } from '../data/stateHubs';
 import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
@@ -18,17 +18,16 @@ import { usePageMeta } from '../utils/usePageMeta';
 import { applicationNumber, dashboardPath } from '../utils/formatters';
 import { fileMeta, hasErrors, required, validateFile, validateLocation, validateMobile, validatePositive } from '../utils/validation';
 
+function parseSuitableCrops(value) {
+  return String(value || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 function seedLocation(user) {
   if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return formLocation(user.location);
   return { ...emptyLocation };
-}
-
-function capacityError(available, total) {
-  const availableError = validatePositive(available, 'Available capacity');
-  const totalError = validatePositive(total, 'Capacity');
-  if (availableError || totalError) return availableError;
-  if (Number(available) > Number(total)) return 'Available capacity cannot be more than total capacity';
-  return '';
 }
 
 export default function RegisterWarehouse() {
@@ -50,22 +49,24 @@ export default function RegisterWarehouse() {
     application: {
       name: '',
       type: '',
-      capacity: '',
+      squareFeet: '',
       available: '',
       temperature: '',
-      availability: '',
       googleLocation: '',
       suitableCrops: '',
     },
   });
   usePageMeta('Register your godowns and cold storage | AgriPortal', 'Register a godown, warehouse, or cold storage facility.');
 
+  const suitableCropList = parseSuitableCrops(form.application.suitableCrops);
+  const suitableCropLabels = suitableCropList.join(', ');
+
   const detailsReady = !required(form.application.name)
     && !required(form.application.type)
-    && !validatePositive(form.application.capacity, 'Capacity')
-    && !capacityError(form.application.available, form.application.capacity)
+    && !required(form.application.squareFeet)
+    && !validatePositive(form.application.available, 'Available capacity')
     && !required(form.application.temperature)
-    && !required(form.application.availability)
+    && suitableCropList.length > 0
     && !required(form.application.googleLocation)
     && !validateFile(file);
   const ready = form.verification.verified && !hasErrors(validateLocation(form.location)) && detailsReady;
@@ -97,10 +98,10 @@ export default function RegisterWarehouse() {
     const next = {
       name: required(form.application.name),
       type: required(form.application.type),
-      capacity: validatePositive(form.application.capacity, 'Capacity'),
-      available: capacityError(form.application.available, form.application.capacity),
+      squareFeet: required(form.application.squareFeet),
+      available: validatePositive(form.application.available, 'Available capacity'),
       temperature: required(form.application.temperature),
-      availability: required(form.application.availability),
+      suitableCrops: suitableCropList.length ? '' : 'Enter at least one crop',
       googleLocation: required(form.application.googleLocation),
       file: validateFile(file),
       ...validateLocation(form.location),
@@ -108,6 +109,8 @@ export default function RegisterWarehouse() {
     setErrors(next);
     if (hasErrors(next)) return;
     const number = applicationNumber('WHR');
+    const squareFeet = Number(form.application.squareFeet);
+    const availableMt = Number(form.application.available);
     const record = addWarehouse({
       id: number,
       userId: user.id,
@@ -115,13 +118,14 @@ export default function RegisterWarehouse() {
       type: form.application.type,
       image: storageImageFor(form.application.type, Date.now()),
       location: form.location,
-      capacity: `${form.application.capacity} MT`,
-      available: `${form.application.available} MT`,
-      temperature: form.application.temperature.trim(),
+      capacity: `${availableMt} MT`,
+      available: `${availableMt} MT`,
+      squareFeet,
+      temperature: form.application.temperature,
       contact: form.verification.mobile,
-      availability: form.application.availability,
+      availability: 'Available',
       googleLocation: form.application.googleLocation.trim(),
-      suitableCrops: form.application.suitableCrops.trim(),
+      suitableCrops: suitableCropLabels,
       document: fileMeta(file),
       applicantName: form.verification.applicantName.trim(),
     });
@@ -134,7 +138,7 @@ export default function RegisterWarehouse() {
         image="/images/services/service-storage.jpg"
         title="Warehouse Registered Successfully"
         number={done.id}
-        message="Your warehouse registration has been saved and is pending verification."
+        message="Your warehouse registration has been saved and is under verification."
         viewTo="/storage"
         viewLabel="View Warehouses"
         dashboardTo={dashboardPath()}
@@ -161,10 +165,10 @@ export default function RegisterWarehouse() {
           rows: [
             { label: 'Name', value: form.application.name },
             { label: 'Type', value: form.application.type },
-            { label: 'Capacity', value: form.application.capacity ? `${form.application.capacity} MT` : '' },
-            { label: 'Available', value: form.application.available ? `${form.application.available} MT` : '' },
-            { label: 'Status', value: form.application.availability },
-            { label: 'Suitable crops', value: form.application.suitableCrops },
+            { label: 'Available space', value: form.application.squareFeet ? `${Number(form.application.squareFeet).toLocaleString('en-IN')} Sq. Ft.` : '' },
+            { label: 'Available capacity', value: form.application.available ? `${form.application.available} MT` : '' },
+            { label: 'Temperature', value: form.application.temperature },
+            { label: 'Suitable crops', value: suitableCropLabels },
           ],
         },
         { icon: MapPin, title: 'Location', rows: locationSummaryRows(form.location) },
@@ -209,20 +213,42 @@ export default function RegisterWarehouse() {
             <Input label="Warehouse Name" icon={Building2} value={form.application.name} error={errors.name} onChange={(event) => patchApplication({ name: event.target.value })} />
             <Select label="Type" icon={Warehouse} value={form.application.type} error={errors.type} options={storageTypes} onChange={(event) => patchApplication({ type: event.target.value })} />
             <div className="grid-2">
-              <Input label="Total capacity (MT)" inputMode="decimal" value={form.application.capacity} error={errors.capacity} onChange={(event) => patchApplication({ capacity: event.target.value })} />
-              <Input label="Available capacity (MT)" inputMode="decimal" value={form.application.available} error={errors.available} onChange={(event) => patchApplication({ available: event.target.value })} />
+              <Select
+                label="Available space in square feet"
+                icon={Ruler}
+                placeholder="Select Sq. Ft."
+                value={form.application.squareFeet}
+                error={errors.squareFeet}
+                options={squareFeetOptions}
+                onChange={(event) => patchApplication({ squareFeet: event.target.value })}
+              />
+              <Input
+                label="Available capacity in (MT)"
+                icon={Scale}
+                inputMode="decimal"
+                placeholder="e.g. 1200"
+                value={form.application.available}
+                error={errors.available}
+                onChange={(event) => patchApplication({ available: event.target.value })}
+              />
             </div>
-            <div className="grid-2">
-              <Input label="Temperature" icon={Thermometer} placeholder="2°C to 8°C or Ambient" value={form.application.temperature} error={errors.temperature} onChange={(event) => patchApplication({ temperature: event.target.value })} />
-              <Select label="Availability" value={form.application.availability} error={errors.availability} options={availabilityOptions} onChange={(event) => patchApplication({ availability: event.target.value })} />
-            </div>
+            <Select
+              label="Temperature"
+              icon={Thermometer}
+              placeholder="Select Temperature"
+              value={form.application.temperature}
+              error={errors.temperature}
+              options={temperatureOptions}
+              onChange={(event) => patchApplication({ temperature: event.target.value })}
+            />
             <Input label="Google Location" icon={MapPin} placeholder="Place name or map description" value={form.application.googleLocation} error={errors.googleLocation} onChange={(event) => patchApplication({ googleLocation: event.target.value })} />
             <Input
-              label="Suitable for Which Crops"
+              label="Suitable for crop list"
               icon={Leaf}
               placeholder="e.g. Paddy, Cotton, Chilli"
               value={form.application.suitableCrops}
-              hint="Optional. List crops this facility can store."
+              error={errors.suitableCrops}
+              hint="Type crop names separated by commas. You can edit this list anytime."
               onChange={(event) => patchApplication({ suitableCrops: event.target.value })}
             />
             <FileUpload label="Warehouse Registration Document" file={file} onChange={setFile} error={errors.file} />

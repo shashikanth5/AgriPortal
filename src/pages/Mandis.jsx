@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Clock, MapPin, Phone, Search } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
-import Button from '../components/common/Button';
 import LocationSelector from '../components/layout/LocationSelector';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
@@ -72,10 +71,7 @@ export default function Mandis() {
   return (
     <div className="soft-page listing-page">
       <div className="wrap">
-        <div className="listing-page-top">
-          <ListingBanner title="Mandi List" subtitle="Market status, opening time, and crops regularly sold." decorate />
-          <Button to="/mandis/register">Add Mandi</Button>
-        </div>
+        <ListingBanner title="Mandi List" subtitle="Market status, opening time, and crops regularly sold." decorate />
         <div className="filter-panel">
           <Input label="Search" icon={Search} value={filters.search} placeholder="Search mandi or place" onChange={(event) => setFilters({ ...filters, search: event.target.value })} />
           <LocationSelector

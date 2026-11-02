@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
+import SubmitConfirmation from '../components/forms/SubmitConfirmation';
 import { usePageMeta } from '../utils/usePageMeta';
 import { hasErrors, required, validateEmail, validateMobile } from '../utils/validation';
 
@@ -9,6 +10,7 @@ const emptyForm = { name: '', mobile: '', email: '', subject: '', message: '' };
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   const [errors, setErrors] = useState({});
   const [form, setForm] = useState(emptyForm);
   usePageMeta('Contact Us | AgriPortal', 'Contact the AgriPortal helpline, email, and Hyderabad office.');
@@ -27,7 +29,7 @@ export default function Contact() {
       message: required(form.message),
     };
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next) || !confirmed) return;
     setSent(true);
   }
 
@@ -73,6 +75,7 @@ export default function Contact() {
                   type="button"
                   onClick={() => {
                     setSent(false);
+                    setConfirmed(false);
                     setForm(emptyForm);
                     setErrors({});
                   }}
@@ -99,8 +102,13 @@ export default function Contact() {
                   <Input label="Email" type="email" value={form.email} error={errors.email} onChange={(event) => update({ email: event.target.value })} />
                   <Input label="Subject" value={form.subject} error={errors.subject} onChange={(event) => update({ subject: event.target.value })} />
                   <Input className="is-wide" label="Message" multiline rows={5} value={form.message} error={errors.message} onChange={(event) => update({ message: event.target.value })} />
-                  <div className="is-wide">
-                    <Button type="submit">Send message</Button>
+                  <div className="is-wide submit-block">
+                    <SubmitConfirmation
+                      id="contact-submit-confirm"
+                      confirmed={confirmed}
+                      onChange={setConfirmed}
+                    />
+                    <Button type="submit" disabled={!confirmed}>Send message</Button>
                   </div>
                 </form>
               </>

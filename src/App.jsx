@@ -23,6 +23,8 @@ const CultivatedCrops = lazy(() => import('./pages/CultivatedCrops'));
 const CropDetails = lazy(() => import('./pages/CropDetails'));
 const FarmerDashboard = lazy(() => import('./pages/FarmerDashboard'));
 const ApplyCrop = lazy(() => import('./pages/ApplyCrop'));
+const ApplicationDetails = lazy(() => import('./pages/ApplicationDetails'));
+const SearchApplication = lazy(() => import('./pages/SearchApplication'));
 const SellerDashboard = lazy(() => import('./pages/SellerDashboard'));
 const SellCrop = lazy(() => import('./pages/SellCrop'));
 const BuyerDashboard = lazy(() => import('./pages/BuyerDashboard'));
@@ -56,6 +58,8 @@ export default function App() {
         <Route path="farmer/crops/:id" element={<CropPreview />} />
         <Route path="farmer/cultivated-crops" element={<CultivatedCrops />} />
         <Route path="farmer/cultivated-crops/:id" element={<CropDetails />} />
+        <Route path="search-application" element={<SearchApplication />} />
+        <Route path="farmer/applications/:id" element={<ApplicationDetails />} />
         <Route element={<ProtectedRoute />}>
           <Route path="profile" element={<Profile />} />
           <Route path="farmer/dashboard" element={<FarmerDashboard />} />

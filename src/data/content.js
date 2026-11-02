@@ -17,7 +17,7 @@ export const homeServices = [
 
 export const serviceCatalog = [
   { id: 'cultivation', title: 'Crop Cultivation', text: 'Farmers can choose a crop, enter survey numbers and acres, and submit a cultivation application.', image: '/images/services/service-cultivation.jpg' },
-  { id: 'approvals', title: 'Government Approval', text: 'Applications move through Pending, Under Review, Approved, and Rejected so farmers can follow the status.', image: '/images/services/service-approvals.jpg' },
+  { id: 'approvals', title: 'Government Approval', text: 'Applications move through Submitted, Under Review, Approved, and Rejected so farmers can follow the status.', image: '/images/services/service-approvals.jpg' },
   { id: 'buying', title: 'Crop Buying for Traders', text: 'Buyers publish quantity, crop, and location so verified sellers can respond.', image: '/images/services/service-buying.jpg' },
   { id: 'selling', title: 'Crop Selling for Traders', text: 'Sellers register stock, unit, storage, and documents to reach the marketplace.', image: '/images/services/service-selling.jpg' },
   { id: 'mandi', title: 'Mandi Services', text: 'Market yards publish opening time, traded crops, and indicative prices.', image: '/images/services/service-mandi.jpg' },

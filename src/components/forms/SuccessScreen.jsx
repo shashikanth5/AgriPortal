@@ -4,7 +4,8 @@ import Button from '../common/Button';
 export default function SuccessScreen({
   title = 'Application Submitted Successfully',
   number,
-  message = 'Your application has been submitted successfully and is pending verification.',
+  message = 'Your application has been submitted successfully and is under verification.',
+  smsNote = 'Application summary details will be sent to your registered mobile number.',
   note = 'Saved on this device. This prototype does not send the application to a government office.',
   viewTo,
   viewLabel = 'View Application',
@@ -26,6 +27,7 @@ export default function SuccessScreen({
             </p>
           )}
           <p>{message}</p>
+          {smsNote && <p className="success-sms-note">{smsNote}</p>}
           <p className="field-hint">{note}</p>
           <div className="step-nav">
             {viewTo && <Button to={viewTo}>{viewLabel}</Button>}

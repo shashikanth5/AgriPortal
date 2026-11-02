@@ -53,9 +53,14 @@ export default function Home() {
               storage — all in one place for farmers and traders.
             </p>
             <div className="hero-cta">
-              <Button to="/farmer/crops" className="hero-apply-btn" icon={<Sprout size={22} />}>
-                Apply Here
-              </Button>
+              <div className="hero-cta-stack">
+                <Button to="/farmer/crops" className="hero-apply-btn" icon={<Sprout size={22} />}>
+                  Apply Here
+                </Button>
+                <Link to="/search-application" className="hero-search-link">
+                  Search Application Number
+                </Link>
+              </div>
             </div>
           </div>
           {!user && (

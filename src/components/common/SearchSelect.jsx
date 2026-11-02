@@ -14,10 +14,13 @@ export default function SearchSelect({
   disabled = false,
   loading = false,
   loadingText = 'Loading...',
+  emptyText = 'No matches',
+  noOptionsText = 'No options found',
   error = '',
   onRetry,
   required = false,
   hint = '',
+  autoComplete = 'off',
 }) {
   const generatedId = useId();
   const fieldId = id || generatedId;
@@ -84,7 +87,6 @@ export default function SearchSelect({
       {label && (
         <label htmlFor={fieldId} className="field-label">
           {label}
-          {required ? <span className="req-mark"> *</span> : null}
         </label>
       )}
       <div className="control-wrap search-select">
@@ -100,6 +102,8 @@ export default function SearchSelect({
           aria-describedby={describedBy}
           aria-required={required || undefined}
           disabled={disabled || loading}
+          autoComplete={autoComplete}
+          inputMode="search"
           placeholder={loading ? loadingText : placeholder}
           value={open ? query : displayLabel}
           onFocus={() => {
@@ -131,7 +135,7 @@ export default function SearchSelect({
           <ul id={listId} className="search-select-menu" role="listbox" aria-label={label}>
             {filtered.length === 0 ? (
               <li className="search-select-empty" role="presentation">
-                {options.length === 0 ? 'No locations found' : 'No matches'}
+                {options.length === 0 ? noOptionsText : emptyText}
               </li>
             ) : (
               filtered.map((option, index) => (

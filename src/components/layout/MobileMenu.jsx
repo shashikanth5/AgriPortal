@@ -4,6 +4,7 @@ import {
   Home,
   Sprout,
   ClipboardList,
+  Search,
   Store,
   Warehouse,
   ShoppingCart,
@@ -22,6 +23,7 @@ import { dashboardPath } from '../../utils/formatters';
 const items = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/farmer/crops', label: 'Apply for Cultivation', icon: Sprout },
+  { to: '/search-application', label: 'Search Application Number', icon: Search },
   { to: '/farmer/cultivated-crops', label: 'Cultivated Crops', icon: ClipboardList },
   { to: '/mandis', label: 'Mandi List', icon: Store },
   { to: '/mandis/register', label: 'Add Mandi', icon: Store },

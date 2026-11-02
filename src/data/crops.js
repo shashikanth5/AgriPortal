@@ -224,6 +224,23 @@ export function cropProgress(crop) {
   return Math.round((crop.seedsTaken / crop.targetAcres) * 100);
 }
 
+/** Extra survey numbers kept available for cultivation applications. */
+const extraSurveyNumbers = [
+  '12/A', '15', '21/B', '33', '41/1', '45/C', '58', '61/A', '67/2', '72',
+  '84/B', '91', '102/A', '110', '125/1', '132/C', '140', '156/A', '163', '171/2',
+  '188', '195/B', '210', '220/A', '235', '250/1', '268', '275/C', '288', '290/A',
+  '312', '325/B', '340', '355/1', '368', '380/A', '392', '405', '418/C', '430',
+];
+
+/** Unique survey numbers from crop records, prior applications, and the master list. */
+export function getSurveyNumberOptions(extra = []) {
+  const fromCrops = crops.flatMap((crop) => crop.surveyNumbers || []);
+  const fromExtra = Array.isArray(extra) ? extra.flatMap((item) => (Array.isArray(item) ? item : [item])) : [];
+  const unique = [...new Set([...fromCrops, ...extraSurveyNumbers, ...fromExtra].map((value) => String(value).trim()).filter(Boolean))];
+  unique.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  return unique.map((value) => ({ id: value, label: value }));
+}
+
 export const cultivatedTotals = crops.reduce(
   (totals, crop) => ({
     cultivated: totals.cultivated + crop.cultivated,

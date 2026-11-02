@@ -3,6 +3,31 @@ import { buildStateWarehouses, storageImageFor } from './stateHubs';
 export const storageTypes = ['Godown', 'Cold Storage', 'Warehouse'];
 export const availabilityOptions = ['Available', 'Limited', 'Full'];
 
+export const temperatureOptions = [
+  'Ambient',
+  '0°C to 4°C',
+  '2°C to 8°C',
+  '4°C to 10°C',
+  '-5°C to 0°C',
+  'Controlled atmosphere',
+];
+
+export const squareFeetOptions = [
+  { value: '500', label: '500 Sq. Ft.' },
+  { value: '1000', label: '1,000 Sq. Ft.' },
+  { value: '2000', label: '2,000 Sq. Ft.' },
+  { value: '5000', label: '5,000 Sq. Ft.' },
+  { value: '8000', label: '8,000 Sq. Ft.' },
+  { value: '10000', label: '10,000 Sq. Ft.' },
+  { value: '15000', label: '15,000 Sq. Ft.' },
+  { value: '20000', label: '20,000 Sq. Ft.' },
+  { value: '25000', label: '25,000 Sq. Ft.' },
+  { value: '35000', label: '35,000 Sq. Ft.' },
+  { value: '50000', label: '50,000 Sq. Ft.' },
+  { value: '75000', label: '75,000 Sq. Ft.' },
+  { value: '100000', label: '1,00,000 Sq. Ft.' },
+];
+
 /** Extra featured facilities (in addition to one per state). */
 const featuredFacilities = [
   {
@@ -13,6 +38,7 @@ const featuredFacilities = [
     location: { state: 'Telangana', district: 'Hyderabad', mandal: 'Secunderabad', village: 'Bowenpally' },
     capacity: '8,000 MT',
     available: '2,400 MT',
+    squareFeet: 25000,
     temperature: '2°C to 8°C',
     contact: '+91 9876501122',
     distanceKm: 18,
@@ -27,6 +53,7 @@ const featuredFacilities = [
     location: { state: 'Telangana', district: 'Warangal', mandal: 'Warangal', village: 'Hanamkonda' },
     capacity: '12,000 MT',
     available: '1,100 MT',
+    squareFeet: 50000,
     temperature: 'Ambient',
     contact: '+91 9848012345',
     distanceKm: 8,
@@ -41,6 +68,7 @@ const featuredFacilities = [
     location: { state: 'Telangana', district: 'Khammam', mandal: 'Khammam Urban', village: 'Danavaigudem' },
     capacity: '5,500 MT',
     available: '0 MT',
+    squareFeet: 15000,
     temperature: 'Ambient',
     contact: '+91 9700011223',
     distanceKm: 42,
@@ -55,6 +83,7 @@ const featuredFacilities = [
     location: { state: 'Telangana', district: 'Nizamabad', mandal: 'Armoor', village: 'Armoor' },
     capacity: '3,200 MT',
     available: '900 MT',
+    squareFeet: 10000,
     temperature: '0°C to 4°C',
     contact: '+91 9988776655',
     distanceKm: 34,
@@ -69,6 +98,7 @@ const featuredFacilities = [
     location: { state: 'Andhra Pradesh', district: 'Guntur', mandal: 'Tenali', village: 'Angalakuduru' },
     capacity: '9,000 MT',
     available: '3,600 MT',
+    squareFeet: 35000,
     temperature: 'Ambient',
     contact: '+91 9866123400',
     distanceKm: 70,
@@ -83,6 +113,7 @@ const featuredFacilities = [
     location: { state: 'Andhra Pradesh', district: 'Kurnool', mandal: 'Nandyal', village: 'Banaganapalle' },
     capacity: '6,400 MT',
     available: '480 MT',
+    squareFeet: 20000,
     temperature: 'Ambient',
     contact: '+91 9440019988',
     distanceKm: 95,
@@ -97,6 +128,7 @@ const featuredFacilities = [
     location: { state: 'Karnataka', district: 'Raichur', mandal: 'Manvi', village: 'Kavital' },
     capacity: '2,800 MT',
     available: '1,250 MT',
+    squareFeet: 8000,
     temperature: '4°C to 10°C',
     contact: '+91 9900099887',
     distanceKm: 140,
@@ -111,6 +143,7 @@ const featuredFacilities = [
     location: { state: 'Maharashtra', district: 'Nagpur', mandal: 'Kalmeshwar', village: 'Mohpa' },
     capacity: '15,000 MT',
     available: '4,200 MT',
+    squareFeet: 75000,
     temperature: 'Ambient',
     contact: '+91 9823011122',
     distanceKm: 230,

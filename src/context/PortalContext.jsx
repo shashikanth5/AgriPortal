@@ -42,7 +42,7 @@ export function PortalProvider({ children }) {
   }
 
   function addApplication(entry) {
-    const record = { id: createId('APP'), status: 'Pending', createdAt: new Date().toISOString(), ...entry };
+    const record = { id: createId('APP'), status: 'Submitted', createdAt: new Date().toISOString(), ...entry };
     setState((current) => ({ ...current, applications: [record, ...current.applications] }));
     return record;
   }

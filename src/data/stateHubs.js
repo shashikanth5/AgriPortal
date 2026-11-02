@@ -119,6 +119,7 @@ export function buildStateWarehouses() {
     const capacity = 4000 + (index % 10) * 800;
     const freeRatio = [0.35, 0.2, 0.45, 0.1, 0][index % 5];
     const available = Math.round(capacity * freeRatio);
+    const squareFeet = [2000, 5000, 8000, 10000, 15000, 20000, 25000, 35000, 50000, 75000][index % 10];
     return {
       id: `state-storage-${slug(hub.state)}`,
       name: `${hub.district} ${kind.type}`,
@@ -127,6 +128,7 @@ export function buildStateWarehouses() {
       location: { ...hub },
       capacity: `${capacity.toLocaleString('en-IN')} MT`,
       available: `${available.toLocaleString('en-IN')} MT`,
+      squareFeet,
       temperature: kind.temperature,
       contact: `+91 9${String(800000000 + index * 1111).slice(0, 9)}`,
       distanceKm: 6 + (index % 14) * 5,

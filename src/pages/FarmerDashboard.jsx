@@ -62,7 +62,10 @@ export default function FarmerDashboard() {
             mine.map((item) => (
               <article key={item.id} className="record-row">
                 <div>
-                  <strong>{item.cropName}</strong>
+                  <Link className="record-crop-link" to={`/farmer/applications/${item.id}`}>
+                    <strong>{item.cropName}</strong>
+                  </Link>
+                  <p>App No. {item.id}</p>
                   <p>{formatNumber(item.acres)} acres · {formatDate(item.createdAt)}</p>
                 </div>
                 <CropStatusBadge status={item.status} />

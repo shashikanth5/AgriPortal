@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Mail, Phone, UserRound } from 'lucide-react';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
+import SubmitConfirmation from '../components/forms/SubmitConfirmation';
 import LocationSelector from '../components/layout/LocationSelector';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../utils/usePageMeta';
@@ -12,6 +13,7 @@ import { dashboardPath } from '../utils/formatters';
 export default function Profile() {
   const { user, updateProfile } = useAuth();
   const [saved, setSaved] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   const [errors, setErrors] = useState({});
   const [form, setForm] = useState({
     firstName: user?.firstName || '',
@@ -32,7 +34,7 @@ export default function Profile() {
       ...validateLocation(form.location),
     };
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next) || !confirmed) return;
     updateProfile(form);
     setSaved(true);
   }
@@ -49,7 +51,14 @@ export default function Profile() {
         <Input label="Mobile" icon={Phone} inputMode="numeric" maxLength={10} value={form.mobile} error={errors.mobile} onChange={(event) => setForm({ ...form, mobile: event.target.value.replace(/\D/g, '').slice(0, 10) })} />
         <LocationSelector value={form.location} errors={errors} idPrefix="profile" onChange={(location) => setForm({ ...form, location })} />
         {saved && <p className="success-text">Profile updated on this device.</p>}
-        <Button type="submit">Save profile</Button>
+        <div className="submit-block">
+          <SubmitConfirmation
+            id="profile-submit-confirm"
+            confirmed={confirmed}
+            onChange={setConfirmed}
+          />
+          <Button type="submit" disabled={!confirmed}>Save profile</Button>
+        </div>
         <Button to={dashboardPath()} variant="outline">Back to dashboard</Button>
       </form>
     </div>

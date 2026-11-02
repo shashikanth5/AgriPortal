@@ -83,7 +83,8 @@ export default function CropDetails() {
               <h2>Your applications</h2>
               {mine.map((item) => (
                 <p key={item.id}>
-                  {item.id} · {item.acres} acres · {item.status}
+                  <Link to={`/farmer/applications/${item.id}`}>{item.id}</Link>
+                  {' · '}{item.acres} acres · {item.status === 'Pending' ? 'Submitted' : item.status}
                 </p>
               ))}
             </div>
