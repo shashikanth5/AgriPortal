@@ -6,6 +6,13 @@ export const insuranceOptions = [
 
 export const quantityUnits = ['Quintals', 'Tonnes', 'Kg'];
 
+/** Sentinel id for free-text / Other crop entry. */
+export const OTHER_CROP_ID = 'other';
+
+export function isOtherCrop(id) {
+  return id === OTHER_CROP_ID;
+}
+
 /** Official / widely used regional language by state (lowercase keys). */
 const STATE_LANG = {
   'andhra pradesh': 'te',
@@ -217,6 +224,12 @@ export function formatCropName(cropOrName, location) {
   const lang = regionalLangFromLocation(location);
   const regional = lang ? crop.names?.[lang] : null;
   return regional ? `${crop.name}(${regional})` : crop.name;
+}
+
+/** Resolve a display name for a catalog crop or a custom Other entry. */
+export function resolveCropLabel({ cropId, cropName, customName } = {}, location = null) {
+  if (cropId && cropId !== OTHER_CROP_ID) return formatCropName(cropId, location) || cropName || '';
+  return (customName || cropName || '').trim();
 }
 
 export function cropProgress(crop) {

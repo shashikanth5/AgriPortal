@@ -182,6 +182,9 @@ export function filterListings(items, filters) {
         item.location?.village,
         item.location?.district,
         item.location?.state,
+        item.location?.villageName,
+        item.location?.districtName,
+        item.location?.stateName,
       ]
         .filter(Boolean)
         .join(' ')
@@ -189,5 +192,26 @@ export function filterListings(items, filters) {
       if (!blob.includes(search)) return false;
     }
     return true;
+  });
+}
+
+/** Merge user sell listings with sample sell offers. */
+export function getSellListings(userSells = []) {
+  const samples = marketplaceListings.filter((item) => item.type === 'sell');
+  const own = (userSells || []).map((item) => ({
+    ...item,
+    type: 'sell',
+    date: item.date || item.createdAt,
+  }));
+  return [...own, ...samples];
+}
+
+/** Match sellers by crop, location, and minimum available quantity. */
+export function matchSellers(items, { cropId = '', location = null, quantity = '' } = {}) {
+  return filterListings(items, {
+    mode: 'sell',
+    crop: cropId || '',
+    location: location || null,
+    quantity: quantity || '',
   });
 }

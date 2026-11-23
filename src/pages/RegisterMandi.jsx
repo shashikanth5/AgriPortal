@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { BadgeCheck, Building2, Clock, Leaf, MapPin, Phone, Store } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
+import CropSelect from '../components/crops/CropSelect';
 import MultiStepForm from '../components/forms/MultiStepForm';
 import VerificationStep from '../components/forms/VerificationStep';
 import LocationDetailsStep from '../components/forms/LocationDetailsStep';
@@ -10,6 +12,8 @@ import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
 import { emptyLocation, formLocation } from '../data/locations';
 import { mandiImageFor } from '../data/stateHubs';
+import { formatCropName, OTHER_CROP_ID } from '../data/crops';
+import { APPLICATION_PREFIXES } from '../data/applicationPrefixes';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
@@ -25,12 +29,15 @@ function seedLocation(user) {
   return { ...emptyLocation };
 }
 
-function parseCrops(value) {
-  return String(value || '')
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .map((name) => ({ name }));
+function cropsFromSelected(list = [], location = null) {
+  return list
+    .map((item) => {
+      if (item.id && item.id !== OTHER_CROP_ID) {
+        return { name: formatCropName(item.id, location) || item.name };
+      }
+      return item.name ? { name: item.name } : null;
+    })
+    .filter(Boolean);
 }
 
 function formatOpeningTime({ hour, minute, meridiem }) {
@@ -40,11 +47,14 @@ function formatOpeningTime({ hour, minute, meridiem }) {
 
 export default function RegisterMandi() {
   const { user } = useAuth();
-  const { addMandi } = usePortal();
+  const { addMandi, updateMandi, mandis = [] } = usePortal();
+  const [params] = useSearchParams();
+  const editId = params.get('edit');
   const [step, setStep] = useState(1);
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState({});
   const [done, setDone] = useState(null);
+  const [editingId, setEditingId] = useState('');
   const [form, setForm] = useState({
     verification: {
       applicantName: user ? `${user.firstName} ${user.lastName}` : '',
@@ -59,20 +69,47 @@ export default function RegisterMandi() {
       openMinute: '',
       openMeridiem: 'AM',
       contact: '',
-      regularCrops: '',
+      regularCrops: [],
     },
   });
   usePageMeta('Add Mandi | AgriPortal', 'Register a market yard with opening time and crops regularly sold.');
+
+  useEffect(() => {
+    if (!editId) return;
+    const existing = mandis.find((item) => item.id === editId);
+    if (!existing) return;
+    setEditingId(existing.id);
+    const [hour = '', minute = '', meridiem = 'AM'] = String(existing.openingTime || '').replace(':', ' ').split(/\s+/);
+    setForm({
+      verification: {
+        applicantName: existing.applicantName || '',
+        mobile: existing.contact || user?.mobile || '',
+        otp: '',
+        verified: true,
+      },
+      location: formLocation(existing.location),
+      application: {
+        name: existing.name || '',
+        openHour: hour,
+        openMinute: minute,
+        openMeridiem: meridiem || 'AM',
+        contact: existing.contact || '',
+        regularCrops: existing.cropItems || (existing.crops || []).map((crop) => ({ id: OTHER_CROP_ID, name: crop.name })),
+      },
+    });
+    setStep(2);
+  }, [editId, mandis, user]);
 
   const openingTime = formatOpeningTime({
     hour: form.application.openHour,
     minute: form.application.openMinute,
     meridiem: form.application.openMeridiem,
   });
+  const cropList = cropsFromSelected(form.application.regularCrops, form.location);
   const detailsReady = !required(form.application.name)
     && !required(openingTime)
     && !required(form.application.contact)
-    && !required(form.application.regularCrops);
+    && cropList.length > 0;
   const ready = form.verification.verified && !hasErrors(validateLocation(form.location)) && detailsReady;
 
   function patchVerification(partial) {
@@ -103,14 +140,12 @@ export default function RegisterMandi() {
       name: required(form.application.name),
       openingTime: required(openingTime) || (!form.application.openHour || !form.application.openMinute || !form.application.openMeridiem ? 'Select hour, minute, and AM/PM' : ''),
       contact: required(form.application.contact),
-      regularCrops: required(form.application.regularCrops),
+      regularCrops: cropList.length ? '' : 'Select or enter at least one crop',
       ...validateLocation(form.location),
     };
     setErrors(next);
     if (hasErrors(next)) return;
-    const number = applicationNumber('MND');
-    const record = addMandi({
-      id: number,
+    const payload = {
       userId: user.id,
       name: form.application.name.trim(),
       image: mandiImageFor(Date.now()),
@@ -118,9 +153,14 @@ export default function RegisterMandi() {
       openingTime,
       status: 'Open',
       contact: form.application.contact.trim(),
-      crops: parseCrops(form.application.regularCrops),
+      crops: cropList,
+      cropItems: form.application.regularCrops,
       applicantName: form.verification.applicantName.trim(),
-    });
+      applicationType: 'Mandi',
+    };
+    const record = editingId
+      ? updateMandi(editingId, { ...payload, status: 'Updated' })
+      : addMandi({ id: applicationNumber(APPLICATION_PREFIXES.mandi), ...payload });
     setDone(record);
   }
 
@@ -158,7 +198,7 @@ export default function RegisterMandi() {
             { label: 'Name', value: form.application.name },
             { label: 'Opens', value: openingTime },
             { label: 'Contact', value: form.application.contact },
-            { label: 'Crops regularly sold', value: form.application.regularCrops },
+            { label: 'Crops regularly sold', value: cropList.map((item) => item.name).join(', ') },
           ],
         },
         { icon: MapPin, title: 'Location', rows: locationSummaryRows(form.location) },
@@ -231,17 +271,18 @@ export default function RegisterMandi() {
               {errors.openingTime && <p className="field-error">{errors.openingTime}</p>}
             </div>
             <Input label="Contact Number" icon={Phone} value={form.application.contact} error={errors.contact} onChange={(event) => patchApplication({ contact: event.target.value })} />
-            <Input
+            <CropSelect
+              id="mandi-crops"
               label="Crops Regularly Sold"
-              icon={Leaf}
-              placeholder="e.g. Paddy, Cotton, Maize"
-              value={form.application.regularCrops}
+              mode="multiple"
+              selected={form.application.regularCrops}
+              location={form.location}
               error={errors.regularCrops}
-              hint="List crops sold in this market, separated by commas."
-              onChange={(event) => patchApplication({ regularCrops: event.target.value })}
+              hint="Search, select, or choose Other. Remove a crop by tapping its chip."
+              onChange={(regularCrops) => patchApplication({ regularCrops })}
             />
           </LocationDetailsStep>
-          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel="Submit" />
+          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit'} />
         </>
       )}
     </MultiStepForm>

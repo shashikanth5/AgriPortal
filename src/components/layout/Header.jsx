@@ -11,15 +11,15 @@ import { dashboardPath } from '../../utils/formatters';
 
 const serviceLinks = [
   { to: '/services', label: 'All services' },
-  { to: '/farmer/crops', label: 'Crop Cultivation' },
+  { to: '/farmer/crops', label: 'Apply for Crop Cultivation' },
   { to: '/search-application', label: 'Search Application Number' },
-  { to: '/buyer/buy-crop', label: 'Crop Buying for Traders' },
-  { to: '/seller/sell-crop', label: 'Crop Selling for Traders' },
-  { to: '/mandis', label: 'Mandi Information' },
+  { to: '/mandis', label: 'Search Mandi List' },
   { to: '/mandis/register', label: 'Add Mandi' },
-  { to: '/storage', label: 'Godown & Cold Storage' },
-  { to: '/storage/register', label: 'Register your godowns and cold storage' },
-  { to: '/farmer/cultivated-crops', label: 'Government Approvals' },
+  { to: '/storage', label: 'Search Godown or Cold Storages' },
+  { to: '/storage/register', label: 'Register Your Godown or Cold Storage' },
+  { to: '/marketplace', label: 'Marketplace' },
+  { to: '/buyer/buy-crop', label: 'Crop Buyer (For Traders Only)' },
+  { to: '/seller/sell-crop', label: 'Crop Seller (For Traders Only)' },
 ];
 
 export default function Header() {

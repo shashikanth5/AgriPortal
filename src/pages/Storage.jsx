@@ -100,7 +100,7 @@ export default function Storage() {
   return (
     <div className="soft-page listing-page">
       <div className="wrap">
-        <ListingBanner title="Godown & Cold Storage" subtitle="Warehouse, godown, and cold storage capacity near agricultural markets." decorate />
+        <ListingBanner title="Search Godown or Cold Storages" subtitle="Warehouse, godown, and cold storage capacity near agricultural markets." decorate />
         <div className="filter-panel">
           <LocationSelector
             mode="filter"

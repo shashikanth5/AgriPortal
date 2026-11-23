@@ -1,19 +1,34 @@
+import { useMemo } from 'react';
 import { Bell, Headphones, Home, ShoppingCart, Store, Users, Warehouse } from 'lucide-react';
 import ProfileCard from '../components/dashboard/ProfileCard';
 import DashboardLocation from '../components/layout/DashboardLocation';
 import DashboardLink from '../components/dashboard/DashboardLink';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
-import { marketplaceListings } from '../data/marketplace';
+import { getSellListings, matchSellers } from '../data/marketplace';
 import { formatDate, formatNumber } from '../utils/formatters';
 import { usePageMeta } from '../utils/usePageMeta';
 
 export default function BuyerDashboard() {
   const { user } = useAuth();
-  const { buyRequests, inquiries } = usePortal();
+  const { buyRequests, inquiries, sellListings } = usePortal();
   const mine = buyRequests.filter((item) => item.userId === user?.id);
-  const cropIds = new Set(mine.map((item) => item.cropId));
-  const sellers = marketplaceListings.filter((item) => item.type === 'sell' && cropIds.has(item.cropId));
+  const allSellers = useMemo(() => getSellListings(sellListings), [sellListings]);
+  const sellers = useMemo(() => {
+    if (mine.length === 0) return [];
+    const seen = new Set();
+    return mine.flatMap((request) =>
+      matchSellers(allSellers, {
+        cropId: request.cropId,
+        location: request.location,
+        quantity: request.quantity,
+      }),
+    ).filter((item) => {
+      if (seen.has(item.id)) return false;
+      seen.add(item.id);
+      return true;
+    });
+  }, [mine, allSellers]);
   const myInquiries = inquiries.filter((item) => item.userId === user?.id);
   usePageMeta('Buyer Dashboard | AgriPortal', 'Track crop requirements, matched sellers, and purchase requests.');
 
@@ -24,7 +39,7 @@ export default function BuyerDashboard() {
         <DashboardLocation />
         <div className="dash-list">
           <DashboardLink to="/" icon={Home}>Home</DashboardLink>
-          <DashboardLink to="/buyer/buy-crop" icon={ShoppingCart}>Buyer Requirements</DashboardLink>
+          <DashboardLink to="/buyer/buy-crop" icon={ShoppingCart}>Crop Buying List</DashboardLink>
           <DashboardLink to="/marketplace?mode=sell" icon={Store}>Active Requests / Marketplace</DashboardLink>
           <DashboardLink to="/storage/register" icon={Warehouse}>Register your godowns and cold storage</DashboardLink>
           <DashboardLink to="/help" icon={Headphones}>Support</DashboardLink>

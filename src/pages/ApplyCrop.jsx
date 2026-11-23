@@ -1,19 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BadgeCheck, ChevronDown, Hash, Leaf, MapPin, Plus, Ruler, Shield, Sprout, Trash2 } from 'lucide-react';
+import { BadgeCheck, Hash, Leaf, MapPin, Plus, Ruler, Shield, Sprout, Trash2 } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
 import SearchSelect from '../components/common/SearchSelect';
-import Modal from '../components/common/Modal';
-import CropCard from '../components/crops/CropCard';
 import Button from '../components/common/Button';
+import CropSelect from '../components/crops/CropSelect';
 import MultiStepForm from '../components/forms/MultiStepForm';
 import VerificationStep from '../components/forms/VerificationStep';
 import LocationDetailsStep from '../components/forms/LocationDetailsStep';
 import ApplicationSummary, { locationSummaryRows } from '../components/forms/ApplicationSummary';
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
-import { crops, formatCropName, getSurveyNumberOptions, insuranceOptions, getCrop } from '../data/crops';
+import { getSurveyNumberOptions, insuranceOptions, getCrop, OTHER_CROP_ID, resolveCropLabel } from '../data/crops';
+import { APPLICATION_PREFIXES } from '../data/applicationPrefixes';
 import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
@@ -29,14 +29,15 @@ function seedLocation(user, portalLocation) {
 
 export default function ApplyCrop() {
   const { user } = useAuth();
-  const { addApplication, applications = [], location } = usePortal();
+  const { addApplication, updateApplication, applications = [], location } = usePortal();
   const [params] = useSearchParams();
+  const editId = params.get('edit');
   const preset = getCrop(params.get('crop'));
   const [step, setStep] = useState(1);
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState({});
   const [done, setDone] = useState(null);
-  const [cropPickerOpen, setCropPickerOpen] = useState(false);
+  const [editingId, setEditingId] = useState('');
   const [surveys, setSurveys] = useState(() => [{ id: createId('sv'), value: '' }]);
   const [form, setForm] = useState({
     verification: {
@@ -48,6 +49,7 @@ export default function ApplyCrop() {
     location: seedLocation(user, location),
     application: {
       crop: preset?.id || '',
+      customCrop: '',
       acres: '',
       insurance: '',
     },
@@ -55,9 +57,41 @@ export default function ApplyCrop() {
 
   usePageMeta('Apply for Crop Cultivation | AgriPortal', 'Submit a crop cultivation application with survey numbers, acres, and insurance.');
 
+  useEffect(() => {
+    if (!editId) return;
+    const existing = applications.find((item) => item.id === editId);
+    if (!existing) return;
+    setEditingId(existing.id);
+    setForm({
+      verification: {
+        applicantName: existing.applicantName || '',
+        mobile: existing.contact || user?.mobile || '',
+        otp: '',
+        verified: true,
+      },
+      location: formLocation(existing.location),
+      application: {
+        crop: existing.cropId || '',
+        customCrop: existing.cropId === OTHER_CROP_ID ? (existing.cropName || '') : (existing.customCrop || ''),
+        acres: existing.acres != null ? String(existing.acres) : '',
+        insurance: existing.insurance || '',
+      },
+    });
+    setSurveys(
+      (existing.surveyNumbers || []).length
+        ? existing.surveyNumbers.map((value) => ({ id: createId('sv'), value }))
+        : [{ id: createId('sv'), value: '' }],
+    );
+    setStep(2);
+  }, [editId, applications, user]);
+
   const cropName = useMemo(
-    () => formatCropName(getCrop(form.application.crop), form.location),
-    [form.application.crop, form.location],
+    () => resolveCropLabel({
+      cropId: form.application.crop,
+      customName: form.application.customCrop,
+      cropName: form.application.customCrop,
+    }, form.location),
+    [form.application.crop, form.application.customCrop, form.location],
   );
   const surveyOptions = useMemo(
     () => getSurveyNumberOptions(applications.flatMap((item) => item.surveyNumbers || [])),
@@ -69,9 +103,11 @@ export default function ApplyCrop() {
     : surveys.some((item, index) => surveys.findIndex((row) => row.value === item.value) !== index)
       ? 'Each survey number can be selected only once'
       : '';
+  const cropMissing = !form.application.crop
+    || (form.application.crop === OTHER_CROP_ID && !form.application.customCrop.trim());
   const ready = form.verification.verified
     && !hasErrors(locationErrors)
-    && !required(form.application.crop)
+    && !cropMissing
     && !validatePositive(form.application.acres, 'Acres')
     && !required(form.application.insurance)
     && !surveyError;
@@ -98,26 +134,31 @@ export default function ApplyCrop() {
     event.preventDefault();
     const next = {
       ...validateLocation(form.location),
-      crop: required(form.application.crop),
+      crop: cropMissing
+        ? (form.application.crop === OTHER_CROP_ID ? 'Enter the crop name' : 'Select a crop')
+        : '',
       acres: validatePositive(form.application.acres, 'Acres'),
       insurance: required(form.application.insurance),
       surveys: surveyError,
     };
     setErrors(next);
     if (hasErrors(next)) return;
-    const number = applicationNumber('AGR');
-    const record = addApplication({
-      id: number,
+    const payload = {
       userId: user.id,
       applicantName: form.verification.applicantName.trim(),
       contact: form.verification.mobile,
       location: form.location,
       cropId: form.application.crop,
+      customCrop: form.application.crop === OTHER_CROP_ID ? form.application.customCrop.trim() : '',
       cropName,
       acres: Number(form.application.acres),
       insurance: form.application.insurance,
       surveyNumbers: surveys.map((item) => item.value.trim()),
-    });
+      applicationType: 'Crop Cultivation',
+    };
+    const record = editingId
+      ? updateApplication(editingId, { ...payload, status: 'Updated' })
+      : addApplication({ id: applicationNumber(APPLICATION_PREFIXES.cultivation), ...payload });
     setDone(record);
   }
 
@@ -191,43 +232,32 @@ export default function ApplyCrop() {
             onChange={(next) => setForm((current) => ({ ...current, location: next }))}
           >
             <h3 className="section-label"><Leaf size={18} /> Crop Details</h3>
-            <div className={`field ${errors.crop ? 'has-error' : ''}`}>
-              <label className="field-label" htmlFor="apply-crop-picker">Select Crop</label>
-              <button
-                type="button"
-                id="apply-crop-picker"
-                className={`control has-icon has-suffix crop-picker-trigger ${errors.crop ? 'is-invalid' : ''}`}
-                aria-haspopup="dialog"
-                aria-expanded={cropPickerOpen}
-                aria-invalid={errors.crop ? 'true' : undefined}
-                onClick={() => setCropPickerOpen(true)}
-              >
-                <span className="control-icon" aria-hidden="true"><Leaf size={18} /></span>
-                <span className={cropName ? '' : 'is-placeholder'}>{cropName || 'Select Crop'}</span>
-                <span className="control-suffix" aria-hidden="true"><ChevronDown size={18} /></span>
-              </button>
-              {errors.crop && <p className="field-error">{errors.crop}</p>}
-            </div>
-            <Modal open={cropPickerOpen} title="Select Crop" onClose={() => setCropPickerOpen(false)}>
-              <div className="crop-picker-list">
-                {crops.map((crop) => (
-                  <CropCard
-                    key={crop.id}
-                    crop={crop}
-                    showAction={false}
-                    selected={form.application.crop === crop.id}
-                    onSelect={(next) => {
-                      setForm((current) => ({
-                        ...current,
-                        application: { ...current.application, crop: next.id },
-                      }));
-                      setErrors((current) => ({ ...current, crop: '' }));
-                      setCropPickerOpen(false);
-                    }}
-                  />
-                ))}
-              </div>
-            </Modal>
+            <CropSelect
+              id="apply-crop"
+              label="Select Crop"
+              value={form.application.crop}
+              customName={form.application.customCrop}
+              location={form.location}
+              error={errors.crop}
+              hint="Search, select, clear, or choose Other to enter a crop name."
+              onChange={({ id }) => {
+                setForm((current) => ({
+                  ...current,
+                  application: {
+                    ...current.application,
+                    crop: id,
+                    customCrop: id === OTHER_CROP_ID ? current.application.customCrop : '',
+                  },
+                }));
+                setErrors((current) => ({ ...current, crop: '' }));
+              }}
+              onCustomNameChange={(customCrop) => {
+                setForm((current) => ({
+                  ...current,
+                  application: { ...current.application, customCrop },
+                }));
+              }}
+            />
             <h3 className="section-label"><Hash size={18} /> Survey Numbers</h3>
             <div className="stack">
               {surveys.map((survey, index) => {
@@ -288,7 +318,7 @@ export default function ApplyCrop() {
               onChange={(event) => setForm((current) => ({ ...current, application: { ...current.application, insurance: event.target.value } }))}
             />
           </LocationDetailsStep>
-          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel="Submit Application" />
+          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit Application'} />
         </>
       )}
     </MultiStepForm>

@@ -15,6 +15,7 @@ import {
   Info,
   X,
   LogOut,
+  LayoutDashboard,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -22,16 +23,15 @@ import { dashboardPath } from '../../utils/formatters';
 
 const items = [
   { to: '/', label: 'Home', icon: Home, end: true },
-  { to: '/farmer/crops', label: 'Apply for Cultivation', icon: Sprout },
+  { to: '/farmer/crops', label: 'Apply for Crop Cultivation', icon: Sprout },
   { to: '/search-application', label: 'Search Application Number', icon: Search },
-  { to: '/farmer/cultivated-crops', label: 'Cultivated Crops', icon: ClipboardList },
-  { to: '/mandis', label: 'Mandi List', icon: Store },
+  { to: '/mandis', label: 'Search Mandi List', icon: Store },
   { to: '/mandis/register', label: 'Add Mandi', icon: Store },
-  { to: '/storage', label: 'Godown & Cold Storage', icon: Warehouse },
-  { to: '/storage/register', label: 'Register your godowns and cold storage', icon: Warehouse },
+  { to: '/storage', label: 'Search Godown or Cold Storages', icon: Warehouse },
+  { to: '/storage/register', label: 'Register Your Godown or Cold Storage', icon: Warehouse },
   { to: '/marketplace', label: 'Marketplace', icon: Tag },
-  { to: '/buyer/buy-crop', label: 'Crop Buying for Traders', icon: ShoppingCart },
-  { to: '/seller/sell-crop', label: 'Crop Selling for Traders', icon: Tag },
+  { to: '/buyer/buy-crop', label: 'Crop Buyer (For Traders Only)', icon: ShoppingCart },
+  { to: '/seller/sell-crop', label: 'Crop Seller (For Traders Only)', icon: Tag },
   { to: '/language', label: 'Language', icon: Languages },
   { to: '/contact', label: 'Contact Us', icon: Phone },
   { to: '/help', label: 'Help & Support', icon: Headphones },
@@ -75,7 +75,7 @@ export default function MobileMenu({ open, onClose }) {
           {user && (
             <li>
               <NavLink to={dashboardPath()} onClick={onClose}>
-                <ClipboardList size={18} /> {t('Dashboard')}
+                <LayoutDashboard size={18} /> {t('Dashboard')}
               </NavLink>
             </li>
           )}
@@ -86,6 +86,13 @@ export default function MobileMenu({ open, onClose }) {
               </NavLink>
             </li>
           ))}
+          {user && (
+            <li>
+              <NavLink to="/farmer/cultivated-crops" onClick={onClose}>
+                <ClipboardList size={18} /> My Cultivation Applications
+              </NavLink>
+            </li>
+          )}
         </ul>
         <div className="drawer-foot">
           {user ? (

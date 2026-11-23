@@ -8,8 +8,8 @@ export const portalStats = [
 
 export const homeServices = [
   { id: 'cultivation', title: 'Crop Cultivation', text: 'Apply for a crop, submit survey numbers, and track the cultivation request.', to: '/farmer/crops', icon: 'sprout', image: '/images/services/service-cultivation.jpg' },
-  { id: 'buying', title: 'Crop Buying for Traders', text: 'Register what you need and connect with verified sellers.', to: '/buyer/buy-crop', icon: 'cart', image: '/images/services/service-buying.jpg' },
-  { id: 'selling', title: 'Crop Selling for Traders', text: 'List harvested crops and reach verified buyers.', to: '/seller/sell-crop', icon: 'tag', image: '/images/services/service-selling.jpg' },
+  { id: 'buying', title: 'Crop Buyer (For Traders Only)', text: 'Register what you need and connect with verified sellers.', to: '/buyer/buy-crop', icon: 'cart', image: '/images/services/service-buying.jpg' },
+  { id: 'selling', title: 'Crop Seller (For Traders Only)', text: 'List harvested crops and reach verified buyers.', to: '/seller/sell-crop', icon: 'tag', image: '/images/services/service-selling.jpg' },
   { id: 'mandi', title: 'Mandi Information', text: 'Check market status, opening time, and today’s prices.', to: '/mandis', icon: 'store', image: '/images/services/service-mandi.jpg' },
   { id: 'storage', title: 'Godown & Cold Storage', text: 'Find warehouse, godown, and cold storage capacity near you.', to: '/storage', icon: 'warehouse', image: '/images/services/service-storage.jpg' },
   { id: 'approvals', title: 'Government Approvals', text: 'See cultivated area and approval status for each crop.', to: '/farmer/cultivated-crops', icon: 'shield', image: '/images/services/service-approvals.jpg' },
@@ -18,8 +18,8 @@ export const homeServices = [
 export const serviceCatalog = [
   { id: 'cultivation', title: 'Crop Cultivation', text: 'Farmers can choose a crop, enter survey numbers and acres, and submit a cultivation application.', image: '/images/services/service-cultivation.jpg' },
   { id: 'approvals', title: 'Government Approval', text: 'Applications move through Submitted, Under Review, Approved, and Rejected so farmers can follow the status.', image: '/images/services/service-approvals.jpg' },
-  { id: 'buying', title: 'Crop Buying for Traders', text: 'Buyers publish quantity, crop, and location so verified sellers can respond.', image: '/images/services/service-buying.jpg' },
-  { id: 'selling', title: 'Crop Selling for Traders', text: 'Sellers register stock, unit, storage, and documents to reach the marketplace.', image: '/images/services/service-selling.jpg' },
+  { id: 'buying', title: 'Crop Buyer (For Traders Only)', text: 'Buyers publish quantity, crop, and location so verified sellers can respond.', image: '/images/services/service-buying.jpg' },
+  { id: 'selling', title: 'Crop Seller (For Traders Only)', text: 'Sellers register stock, unit, storage, and documents to reach the marketplace.', image: '/images/services/service-selling.jpg' },
   { id: 'mandi', title: 'Mandi Services', text: 'Market yards publish opening time, traded crops, and indicative prices.', image: '/images/services/service-mandi.jpg' },
   { id: 'storage', title: 'Storage Management', text: 'Register a godown, warehouse, or cold store, and browse capacity, availability, and contact details.', image: '/images/services/service-storage.jpg' },
   { id: 'assistance', title: 'Farmer Assistance', text: 'Helpline, help centre, and support requests are available in simple language.', image: '/images/home/trust-friendly.jpg' },

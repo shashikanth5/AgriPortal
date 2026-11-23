@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { BadgeCheck, Building2, FileText, Leaf, MapPin, Scale, Warehouse } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
-import SearchSelect from '../components/common/SearchSelect';
 import FileUpload from '../components/common/FileUpload';
+import CropSelect from '../components/crops/CropSelect';
 import MultiStepForm from '../components/forms/MultiStepForm';
 import VerificationStep from '../components/forms/VerificationStep';
 import LocationDetailsStep from '../components/forms/LocationDetailsStep';
 import ApplicationSummary, { locationSummaryRows } from '../components/forms/ApplicationSummary';
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
-import { crops, formatCropName, quantityUnits } from '../data/crops';
-
+import { OTHER_CROP_ID, quantityUnits, resolveCropLabel } from '../data/crops';
+import { APPLICATION_PREFIXES } from '../data/applicationPrefixes';
 import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
@@ -26,11 +27,14 @@ function seedLocation(user) {
 
 export default function SellCrop() {
   const { user } = useAuth();
-  const { addSellListing } = usePortal();
+  const { addSellListing, updateSellListing, sellListings = [] } = usePortal();
+  const [params] = useSearchParams();
+  const editId = params.get('edit');
   const [step, setStep] = useState(1);
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState({});
   const [done, setDone] = useState(null);
+  const [editingId, setEditingId] = useState('');
   const [file, setFile] = useState(null);
   const [form, setForm] = useState({
     verification: {
@@ -43,6 +47,7 @@ export default function SellCrop() {
     application: {
       company: '',
       crop: '',
+      customCrop: '',
       quantity: '',
       unit: 'Quintals',
       warehouse: '',
@@ -51,17 +56,54 @@ export default function SellCrop() {
       description: '',
     },
   });
-  usePageMeta('Crop Selling for Traders | AgriPortal', 'Register a crop for sale and connect with verified buyers.');
+  usePageMeta('Crop Seller (For Traders Only) | AgriPortal', 'Register a crop for sale and connect with verified buyers.');
 
-  const cropName = formatCropName(crops.find((item) => item.id === form.application.crop), form.location);
+  useEffect(() => {
+    if (!editId) return;
+    const existing = sellListings.find((item) => item.id === editId);
+    if (!existing) return;
+    setEditingId(existing.id);
+    setForm({
+      verification: {
+        applicantName: existing.applicantName || user?.firstName || '',
+        mobile: existing.contact || user?.mobile || '',
+        otp: '',
+        verified: true,
+      },
+      location: formLocation(existing.location),
+      application: {
+        company: existing.partyName || '',
+        crop: existing.cropId || '',
+        customCrop: existing.cropId === OTHER_CROP_ID ? (existing.crop || '') : '',
+        quantity: existing.quantity != null ? String(existing.quantity) : '',
+        unit: existing.unit || 'Quintals',
+        warehouse: existing.warehouse || '',
+        googleLocation: existing.googleLocation || '',
+        price: existing.price != null ? String(existing.price) : '',
+        description: existing.description || '',
+      },
+    });
+    setStep(2);
+  }, [editId, sellListings, user]);
+
+  const cropName = useMemo(
+    () => resolveCropLabel({
+      cropId: form.application.crop,
+      customName: form.application.customCrop,
+      cropName: form.application.customCrop,
+    }, form.location),
+    [form.application.crop, form.application.customCrop, form.location],
+  );
+  const cropMissing = !form.application.crop
+    || (form.application.crop === OTHER_CROP_ID && !form.application.customCrop.trim());
   const detailsReady = !required(form.application.company)
-    && !required(form.application.crop)
+    && !cropMissing
     && !validatePositive(form.application.quantity, 'Quantity')
     && !required(form.application.unit)
     && !required(form.application.warehouse)
     && !required(form.application.googleLocation)
     && !validatePositive(form.application.price, 'Price')
-    && !validateFile(file);
+    && (editingId || !validateFile(file));
   const ready = form.verification.verified && !hasErrors(validateLocation(form.location)) && detailsReady;
 
   function patchVerification(partial) {
@@ -90,36 +132,48 @@ export default function SellCrop() {
     event.preventDefault();
     const next = {
       company: required(form.application.company),
-      crop: required(form.application.crop),
+      crop: cropMissing
+        ? (form.application.crop === OTHER_CROP_ID ? 'Enter the crop name' : 'Select a crop')
+        : '',
       quantity: validatePositive(form.application.quantity, 'Quantity'),
       unit: required(form.application.unit),
       warehouse: required(form.application.warehouse),
       googleLocation: required(form.application.googleLocation),
       price: validatePositive(form.application.price, 'Price'),
-      file: validateFile(file),
+      file: editingId ? '' : validateFile(file),
       ...validateLocation(form.location),
     };
     setErrors(next);
     if (hasErrors(next)) return;
-    const number = applicationNumber('SLR');
-    const record = addSellListing({
-      id: number,
+    const payload = {
       userId: user.id,
       cropId: form.application.crop,
-      crop: crops.find((item) => item.id === form.application.crop)?.name || cropName,
+      crop: cropName,
       quantity: Number(form.application.quantity),
       unit: form.application.unit,
       price: Number(form.application.price),
       verified: true,
       partyName: form.application.company.trim(),
+      applicantName: form.verification.applicantName.trim(),
       contact: form.verification.mobile,
       location: form.location,
       date: new Date().toISOString(),
       warehouse: form.application.warehouse.trim(),
       googleLocation: form.application.googleLocation.trim(),
       description: form.application.description.trim(),
-      document: fileMeta(file),
-    });
+      applicationType: 'Crop Selling',
+    };
+    const record = editingId
+      ? updateSellListing(editingId, {
+        ...payload,
+        status: 'Updated',
+        ...(file ? { document: fileMeta(file) } : {}),
+      })
+      : addSellListing({
+        id: applicationNumber(APPLICATION_PREFIXES.selling),
+        ...payload,
+        document: fileMeta(file),
+      });
     setDone(record);
   }
 
@@ -170,7 +224,7 @@ export default function SellCrop() {
     <MultiStepForm
       step={step}
       image="/images/services/service-selling.jpg"
-      title="Crop Selling for Traders"
+      title="Crop Seller (For Traders Only)"
       subtitle="Register your crop and connect with buyers"
       onSubmit={step === 2 ? submit : (event) => event.preventDefault()}
       summary={summary}
@@ -200,22 +254,25 @@ export default function SellCrop() {
           >
             <h3 className="section-label"><Scale size={18} /> Selling Details</h3>
             <Input label="Company / Firm Name" icon={Building2} value={form.application.company} error={errors.company} onChange={(event) => patchApplication({ company: event.target.value })} />
-            <SearchSelect
+            <CropSelect
               id="sell-crop"
               label="Select Crop"
-              placeholder="Type or select a crop"
               value={form.application.crop}
-              selectedLabel={cropName}
+              customName={form.application.customCrop}
+              location={form.location}
               error={errors.crop}
-              options={crops.map((crop) => ({ id: crop.id, label: formatCropName(crop, form.location) }))}
-              onChange={(item) => patchApplication({ crop: item?.id || '' })}
+              onChange={({ id }) => patchApplication({
+                crop: id,
+                customCrop: id === OTHER_CROP_ID ? form.application.customCrop : '',
+              })}
+              onCustomNameChange={(customCrop) => patchApplication({ customCrop })}
             />
             <div className="grid-2">
               <Input label="Volume / Weight" icon={Scale} inputMode="decimal" value={form.application.quantity} error={errors.quantity} onChange={(event) => patchApplication({ quantity: event.target.value })} />
               <Select label="Unit" value={form.application.unit} error={errors.unit} options={quantityUnits} onChange={(event) => patchApplication({ unit: event.target.value })} />
             </div>
             <Input label="Expected price per quintal (₹)" inputMode="decimal" value={form.application.price} error={errors.price} onChange={(event) => patchApplication({ price: event.target.value })} />
-            <Input label="Warehouse / Cold Storage" icon={Warehouse} value={form.application.warehouse} error={errors.warehouse} onChange={(event) => patchApplication({ warehouse: event.target.value })} />
+            <Input label="(Where you stored your crop)" icon={Warehouse} value={form.application.warehouse} error={errors.warehouse} onChange={(event) => patchApplication({ warehouse: event.target.value })} />
             <Input label="Google Location" icon={MapPin} placeholder="Place name or map description" value={form.application.googleLocation} error={errors.googleLocation} onChange={(event) => patchApplication({ googleLocation: event.target.value })} />
             <Input
               label="Description"
@@ -228,7 +285,7 @@ export default function SellCrop() {
             />
             <FileUpload label="Company Registration Document" file={file} onChange={setFile} error={errors.file} />
           </LocationDetailsStep>
-          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel="Submit" />
+          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit'} />
         </>
       )}
     </MultiStepForm>

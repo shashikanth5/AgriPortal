@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MapPin } from 'lucide-react';
+import { MapPin, X } from 'lucide-react';
 import Input from '../common/Input';
 import Button from '../common/Button';
 import Modal from '../common/Modal';
@@ -232,11 +232,34 @@ export default function LocationSelector({
     ? `This state uses “${current.subDistrictType}” for this level.`
     : '';
 
+  const selectedChips = [
+    { key: 'state', label: 'State', value: placeName(current, 'state'), clear: () => patch({ stateId: '', stateCode: '', stateName: '', stateType: '', subDistrictType: '' }) },
+    { key: 'district', label: 'District', value: placeName(current, 'district'), clear: () => patch({ districtId: '', districtCode: '', districtName: '' }) },
+    showSubDistrict ? { key: 'subDistrict', label: 'Mandal', value: placeName(current, 'subDistrict'), clear: () => patch({ subDistrictId: '', subDistrictCode: '', subDistrictName: '', subDistrictType: states.find((state) => state.id === current.stateId)?.subDistrictType || '' }) } : null,
+    showVillage ? { key: 'village', label: 'Village', value: placeName(current, 'village'), clear: () => patch({ villageId: '', villageCode: '', villageName: '' }) } : null,
+    showPincode ? { key: 'pincode', label: 'Pincode', value: current.pincode, clear: () => patch({ pincode: '' }) } : null,
+  ].filter(Boolean);
+
   return (
     <div className={`location-fields location-${mode}`}>
       {developmentOnly && (
         <p className="field-hint" role="status">DEVELOPMENT DATA ONLY. Import the Local Government Directory to load every Indian village.</p>
       )}
+      <div className="location-selected-row" aria-label="Selected location">
+        {selectedChips.map((chip) => (
+          <span
+            key={chip.key}
+            className={`location-selected-chip ${chip.value ? 'is-filled' : ''}`}
+          >
+            <span>{chip.label}{chip.value ? `: ${chip.value}` : ''}</span>
+            {chip.value && !disabled ? (
+              <button type="button" aria-label={`Clear ${chip.label}`} onClick={chip.clear}>
+                <X size={14} />
+              </button>
+            ) : null}
+          </span>
+        ))}
+      </div>
       <div className="location-pair">
         <SearchSelect
           id={`${idPrefix}-state`}

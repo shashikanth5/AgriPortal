@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { BadgeCheck, Building2, FileText, Leaf, MapPin, Ruler, Scale, Thermometer, Warehouse } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { BadgeCheck, Building2, FileText, MapPin, Ruler, Scale, Thermometer, Warehouse } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
 import FileUpload from '../components/common/FileUpload';
+import CropSelect from '../components/crops/CropSelect';
 import MultiStepForm from '../components/forms/MultiStepForm';
 import VerificationStep from '../components/forms/VerificationStep';
 import LocationDetailsStep from '../components/forms/LocationDetailsStep';
@@ -11,6 +13,8 @@ import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
 import { squareFeetOptions, storageTypes, temperatureOptions } from '../data/storage';
 import { storageImageFor } from '../data/stateHubs';
+import { formatCropName, OTHER_CROP_ID } from '../data/crops';
+import { APPLICATION_PREFIXES } from '../data/applicationPrefixes';
 import { emptyLocation, formLocation } from '../data/locations';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
@@ -18,11 +22,15 @@ import { usePageMeta } from '../utils/usePageMeta';
 import { applicationNumber, dashboardPath } from '../utils/formatters';
 import { fileMeta, hasErrors, required, validateFile, validateLocation, validateMobile, validatePositive } from '../utils/validation';
 
-function parseSuitableCrops(value) {
-  return String(value || '')
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
+function suitableCropLabelsFromList(list = [], location = null) {
+  return list
+    .map((item) => {
+      if (!item?.name && item?.id === OTHER_CROP_ID) return '';
+      if (item.id && item.id !== OTHER_CROP_ID) return formatCropName(item.id, location) || item.name || '';
+      return item.name || '';
+    })
+    .filter(Boolean)
+    .join(', ');
 }
 
 function seedLocation(user) {
@@ -32,11 +40,14 @@ function seedLocation(user) {
 
 export default function RegisterWarehouse() {
   const { user } = useAuth();
-  const { addWarehouse } = usePortal();
+  const { addWarehouse, updateWarehouse, warehouses = [] } = usePortal();
+  const [params] = useSearchParams();
+  const editId = params.get('edit');
   const [step, setStep] = useState(1);
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState({});
   const [done, setDone] = useState(null);
+  const [editingId, setEditingId] = useState('');
   const [file, setFile] = useState(null);
   const [form, setForm] = useState({
     verification: {
@@ -53,13 +64,39 @@ export default function RegisterWarehouse() {
       available: '',
       temperature: '',
       googleLocation: '',
-      suitableCrops: '',
+      suitableCrops: [],
     },
   });
-  usePageMeta('Register your godowns and cold storage | AgriPortal', 'Register a godown, warehouse, or cold storage facility.');
+  usePageMeta('Register Your Godown or Cold Storage | AgriPortal', 'Register a godown, warehouse, or cold storage facility.');
 
-  const suitableCropList = parseSuitableCrops(form.application.suitableCrops);
-  const suitableCropLabels = suitableCropList.join(', ');
+  useEffect(() => {
+    if (!editId) return;
+    const existing = warehouses.find((item) => item.id === editId);
+    if (!existing) return;
+    setEditingId(existing.id);
+    setForm({
+      verification: {
+        applicantName: existing.applicantName || '',
+        mobile: existing.contact || user?.mobile || '',
+        otp: '',
+        verified: true,
+      },
+      location: formLocation(existing.location),
+      application: {
+        name: existing.name || '',
+        type: existing.type || '',
+        squareFeet: existing.squareFeet != null ? String(existing.squareFeet) : '',
+        available: String(existing.available || '').replace(/[^\d.]/g, ''),
+        temperature: existing.temperature || '',
+        googleLocation: existing.googleLocation || '',
+        suitableCrops: existing.suitableCropItems || [],
+      },
+    });
+    setStep(2);
+  }, [editId, warehouses, user]);
+
+  const suitableCropList = (form.application.suitableCrops || []).filter((item) => item.name || (item.id && item.id !== OTHER_CROP_ID));
+  const suitableCropLabels = suitableCropLabelsFromList(form.application.suitableCrops, form.location);
 
   const detailsReady = !required(form.application.name)
     && !required(form.application.type)
@@ -68,7 +105,7 @@ export default function RegisterWarehouse() {
     && !required(form.application.temperature)
     && suitableCropList.length > 0
     && !required(form.application.googleLocation)
-    && !validateFile(file);
+    && (editingId || !validateFile(file));
   const ready = form.verification.verified && !hasErrors(validateLocation(form.location)) && detailsReady;
 
   function patchVerification(partial) {
@@ -101,18 +138,16 @@ export default function RegisterWarehouse() {
       squareFeet: required(form.application.squareFeet),
       available: validatePositive(form.application.available, 'Available capacity'),
       temperature: required(form.application.temperature),
-      suitableCrops: suitableCropList.length ? '' : 'Enter at least one crop',
+      suitableCrops: suitableCropList.length ? '' : 'Select or enter at least one crop',
       googleLocation: required(form.application.googleLocation),
-      file: validateFile(file),
+      file: editingId ? '' : validateFile(file),
       ...validateLocation(form.location),
     };
     setErrors(next);
     if (hasErrors(next)) return;
-    const number = applicationNumber('WHR');
     const squareFeet = Number(form.application.squareFeet);
     const availableMt = Number(form.application.available);
-    const record = addWarehouse({
-      id: number,
+    const payload = {
       userId: user.id,
       name: form.application.name.trim(),
       type: form.application.type,
@@ -123,12 +158,23 @@ export default function RegisterWarehouse() {
       squareFeet,
       temperature: form.application.temperature,
       contact: form.verification.mobile,
-      availability: 'Available',
       googleLocation: form.application.googleLocation.trim(),
       suitableCrops: suitableCropLabels,
-      document: fileMeta(file),
+      suitableCropItems: form.application.suitableCrops,
       applicantName: form.verification.applicantName.trim(),
-    });
+      applicationType: 'Warehouse / Cold Storage',
+    };
+    const record = editingId
+      ? updateWarehouse(editingId, {
+        ...payload,
+        status: 'Updated',
+        ...(file ? { document: fileMeta(file) } : {}),
+      })
+      : addWarehouse({
+        id: applicationNumber(APPLICATION_PREFIXES.warehouse),
+        ...payload,
+        document: fileMeta(file),
+      });
     setDone(record);
   }
 
@@ -242,18 +288,19 @@ export default function RegisterWarehouse() {
               onChange={(event) => patchApplication({ temperature: event.target.value })}
             />
             <Input label="Google Location" icon={MapPin} placeholder="Place name or map description" value={form.application.googleLocation} error={errors.googleLocation} onChange={(event) => patchApplication({ googleLocation: event.target.value })} />
-            <Input
+            <CropSelect
+              id="warehouse-crops"
               label="Suitable for crop list"
-              icon={Leaf}
-              placeholder="e.g. Paddy, Cotton, Chilli"
-              value={form.application.suitableCrops}
+              mode="multiple"
+              selected={form.application.suitableCrops}
+              location={form.location}
               error={errors.suitableCrops}
-              hint="Type crop names separated by commas. You can edit this list anytime."
-              onChange={(event) => patchApplication({ suitableCrops: event.target.value })}
+              hint="Search, select, or choose Other. Remove a crop by tapping its chip."
+              onChange={(suitableCrops) => patchApplication({ suitableCrops })}
             />
             <FileUpload label="Warehouse Registration Document" file={file} onChange={setFile} error={errors.file} />
           </LocationDetailsStep>
-          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel="Submit" />
+          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit'} />
         </>
       )}
     </MultiStepForm>

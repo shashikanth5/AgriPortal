@@ -71,7 +71,7 @@ export default function Mandis() {
   return (
     <div className="soft-page listing-page">
       <div className="wrap">
-        <ListingBanner title="Mandi List" subtitle="Market status, opening time, and crops regularly sold." decorate />
+        <ListingBanner title="Search Mandi List" subtitle="Market status, opening time, and crops regularly sold." decorate />
         <div className="filter-panel">
           <Input label="Search" icon={Search} value={filters.search} placeholder="Search mandi or place" onChange={(event) => setFilters({ ...filters, search: event.target.value })} />
           <LocationSelector

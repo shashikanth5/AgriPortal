@@ -1,214 +1,367 @@
-import { useState } from 'react';
-import { BadgeCheck, Building2, FileText, Leaf, MapPin, Scale } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { BadgeCheck, Leaf, MapPin, Phone, Scale } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
-import SearchSelect from '../components/common/SearchSelect';
-import FileUpload from '../components/common/FileUpload';
-import MultiStepForm from '../components/forms/MultiStepForm';
-import VerificationStep from '../components/forms/VerificationStep';
-import LocationDetailsStep from '../components/forms/LocationDetailsStep';
-import ApplicationSummary, { locationSummaryRows } from '../components/forms/ApplicationSummary';
-import StepNavigation from '../components/forms/StepNavigation';
-import SuccessScreen from '../components/forms/SuccessScreen';
-import { crops, formatCropName, quantityUnits } from '../data/crops';
-import { emptyLocation, formLocation } from '../data/locations';
+import Badge from '../components/common/Badge';
+import Button from '../components/common/Button';
+import Modal from '../components/common/Modal';
+import EmptyState from '../components/common/EmptyState';
+import CropSelect from '../components/crops/CropSelect';
+import LocationSelector from '../components/layout/LocationSelector';
+import ListingBanner from '../components/layout/ListingBanner';
+import { formatCropName, getCrop, OTHER_CROP_ID, quantityUnits, resolveCropLabel } from '../data/crops';
+import { emptyLocation, formatLocation, placeName } from '../data/locations';
+import { getSellListings, matchSellers } from '../data/marketplace';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
-import { applicationNumber } from '../utils/formatters';
-import { fileMeta, hasErrors, required, validateFile, validateLocation, validateMobile, validatePositive } from '../utils/validation';
-
-function seedLocation(user) {
-  if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return formLocation(user.location);
-  return { ...emptyLocation };
-}
+import { formatDate, formatInr, formatNumber } from '../utils/formatters';
 
 export default function BuyCrop() {
   const { user } = useAuth();
-  const { addBuyRequest } = usePortal();
-  const [step, setStep] = useState(1);
-  const [showErrors, setShowErrors] = useState(false);
-  const [errors, setErrors] = useState({});
-  const [done, setDone] = useState(null);
-  const [file, setFile] = useState(null);
-  const [form, setForm] = useState({
-    verification: {
-      applicantName: user ? `${user.firstName} ${user.lastName}` : '',
-      mobile: user?.mobile || '',
-      otp: '',
-      verified: false,
-    },
-    location: seedLocation(user),
-    application: {
-      company: '',
-      crop: '',
-      quantity: '',
-      unit: 'Quintals',
-      price: '',
-    },
+  const { sellListings, addInquiry } = usePortal();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const [filters, setFilters] = useState({
+    crop: '',
+    customCrop: '',
+    quantity: '',
+    unit: 'Quintals',
+    location: { ...emptyLocation },
   });
-  usePageMeta('Crop Buying for Traders | AgriPortal', 'Register crop requirements and connect with verified sellers.');
+  const [active, setActive] = useState(null);
+  const [confirmed, setConfirmed] = useState(null);
+  const [message, setMessage] = useState('I want to discuss buying this crop.');
+  const [sent, setSent] = useState(false);
+  usePageMeta('Crop Buyer (For Traders Only) | AgriPortal', 'Find crop sellers by crop, location, and quantity.');
 
-  const cropName = formatCropName(crops.find((item) => item.id === form.application.crop), form.location);
-  const detailsReady = !required(form.application.company)
-    && !required(form.application.crop)
-    && !validatePositive(form.application.quantity, 'Quantity')
-    && !required(form.application.unit)
-    && !validatePositive(form.application.price, 'Budget')
-    && !validateFile(file);
-  const ready = form.verification.verified && !hasErrors(validateLocation(form.location)) && detailsReady;
+  const allSellers = useMemo(() => getSellListings(sellListings), [sellListings]);
 
-  function patchVerification(partial) {
-    setForm((current) => ({ ...current, verification: { ...current.verification, ...partial } }));
-  }
-
-  function patchApplication(partial) {
-    setForm((current) => ({ ...current, application: { ...current.application, ...partial } }));
-  }
-
-  function continueStep() {
-    const next = {
-      applicantName: required(form.verification.applicantName),
-      mobile: validateMobile(form.verification.mobile),
-      otp: form.verification.verified ? '' : 'Verify OTP before continuing',
-    };
-    setShowErrors(true);
-    setErrors(next);
-    if (hasErrors(next)) return;
-    setErrors({});
-    setStep(2);
-    window.scrollTo(0, 0);
-  }
-
-  function submit(event) {
-    event.preventDefault();
-    const next = {
-      company: required(form.application.company),
-      crop: required(form.application.crop),
-      quantity: validatePositive(form.application.quantity, 'Quantity'),
-      unit: required(form.application.unit),
-      price: validatePositive(form.application.price, 'Budget'),
-      file: validateFile(file),
-      ...validateLocation(form.location),
-    };
-    setErrors(next);
-    if (hasErrors(next)) return;
-    const number = applicationNumber('BYR');
-    const record = addBuyRequest({
-      id: number,
-      userId: user.id,
-      cropId: form.application.crop,
-      crop: crops.find((item) => item.id === form.application.crop)?.name || cropName,
-      quantity: Number(form.application.quantity),
-      unit: form.application.unit,
-      price: Number(form.application.price),
-      verified: true,
-      partyName: form.application.company.trim(),
-      firmName: form.application.company.trim(),
-      contact: form.verification.mobile,
-      location: form.location,
-      date: new Date().toISOString(),
-      document: fileMeta(file),
+  const matchedSellers = useMemo(() => {
+    const base = matchSellers(allSellers, {
+      cropId: filters.crop && filters.crop !== OTHER_CROP_ID ? filters.crop : '',
+      location: filters.location,
+      quantity: filters.quantity,
     });
-    setDone(record);
+    if (filters.crop !== OTHER_CROP_ID || !filters.customCrop.trim()) return base;
+    const needle = filters.customCrop.trim().toLowerCase();
+    return allSellers.filter((item) => {
+      const cropMatch = String(item.crop || '').toLowerCase().includes(needle)
+        || String(item.cropId || '').toLowerCase() === needle;
+      if (!cropMatch) return false;
+      return matchSellers([item], {
+        cropId: '',
+        location: filters.location,
+        quantity: filters.quantity,
+      }).length > 0;
+    });
+  }, [allSellers, filters]);
+
+  useEffect(() => {
+    if (!user) return;
+    const selected = allSellers.find((item) => item.id === params.get('seller'));
+    if (selected) {
+      setActive(selected);
+      setSent(false);
+    }
+  }, [user, params, allSellers]);
+
+  function patchFilters(partial) {
+    setFilters((current) => ({ ...current, ...partial }));
+    setConfirmed(null);
   }
 
-  if (done) {
-    return (
-      <SuccessScreen
-        image="/images/services/service-buying.jpg"
-        number={done.id}
-        message="Your buying requirement has been submitted successfully and is pending verification."
-        viewTo="/buyer/dashboard"
-        dashboardTo="/buyer/dashboard"
-      />
-    );
+  function openSeller(seller) {
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent(`/buyer/buy-crop?seller=${seller.id}`)}`);
+      return;
+    }
+    setActive(seller);
+    setSent(false);
   }
 
-  const summary = (
-    <ApplicationSummary
-      title="Buyer Requirement Summary"
-      statusLabel="Request Status"
-      status={ready ? 'Ready to Submit' : 'Details incomplete'}
-      sections={[
-        {
-          icon: BadgeCheck,
-          title: 'Verification',
-          rows: [
-            { label: 'Buyer Name', value: form.verification.applicantName },
-            { label: 'Buyer', value: form.verification.verified ? 'Verified' : 'Not verified' },
-          ],
-        },
-        { icon: Building2, title: 'Company', rows: [{ label: 'Firm', value: form.application.company }] },
-        {
-          icon: Leaf,
-          title: 'Requirement',
-          rows: [
-            { label: 'Required Crop', value: cropName },
-            { label: 'Required Quantity', value: form.application.quantity ? `${form.application.quantity} ${form.application.unit}` : '' },
-            { label: 'Budget', value: form.application.price ? `₹${form.application.price} / quintal` : '' },
-          ],
-        },
-        { icon: MapPin, title: 'Location', rows: locationSummaryRows(form.location) },
-        { icon: FileText, title: 'Company Document', rows: [{ label: 'Registration', value: file?.name || '' }] },
-      ]}
-    />
-  );
+  function closeSeller() {
+    setActive(null);
+    if (!params.get('seller')) return;
+    const next = new URLSearchParams(params);
+    next.delete('seller');
+    setParams(next, { replace: true });
+  }
+
+  function confirmMatches() {
+    setConfirmed({
+      crop: filters.crop,
+      quantity: filters.quantity,
+      unit: filters.unit,
+      location: { ...filters.location },
+      sellers: matchedSellers,
+    });
+    window.setTimeout(() => {
+      document.getElementById('confirmed-sellers')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+  function contactSeller() {
+    if (!user || !active) return;
+    addInquiry({
+      userId: user.id,
+      listingId: active.id,
+      partyName: active.partyName,
+      crop: active.crop,
+      message,
+    });
+    setSent(true);
+  }
+
+  const cropLabel = filters.crop
+    ? resolveCropLabel({
+      cropId: filters.crop,
+      customName: filters.customCrop,
+      cropName: filters.customCrop,
+    }, filters.location)
+    : 'Any crop';
+  const quantityLabel = filters.quantity
+    ? `${filters.quantity} ${filters.unit}`
+    : 'Any quantity';
 
   return (
-    <MultiStepForm
-      step={step}
-      image="/images/services/service-buying.jpg"
-      title="Crop Buying for Traders"
-      subtitle="Register what you need and connect with sellers"
-      onSubmit={step === 2 ? submit : (event) => event.preventDefault()}
-      summary={summary}
-    >
-      {step === 1 ? (
-        <>
-          <VerificationStep
-            applicantName={form.verification.applicantName}
-            mobile={form.verification.mobile}
-            otp={form.verification.otp}
-            verified={form.verification.verified}
-            errors={errors}
-            showErrors={showErrors}
-            onChange={patchVerification}
-            onVerified={(verified) => patchVerification({ verified })}
+    <div className="soft-page listing-page">
+      <div className="wrap">
+        <ListingBanner
+          title="Crop Buyer (For Traders Only)"
+          subtitle="Select crop, location, and quantity to see matching sellers instantly."
+          decorate
+        />
+
+        <div className="filter-panel buy-filter-panel">
+          <h2 className="buy-filter-title">
+            <Leaf size={18} /> Crop selection
+          </h2>
+          <LocationSelector
+            mode="filter"
+            required={false}
+            showPincode={false}
+            showVillage={false}
+            idPrefix="buy-crop"
+            value={filters.location}
+            onChange={(location) => patchFilters({ location })}
           />
-          <StepNavigation step={1} canContinue={form.verification.verified} onContinue={continueStep} />
-        </>
-      ) : (
-        <>
-          <LocationDetailsStep
-            title="Location & Buying Requirements"
-            value={form.location}
-            errors={errors}
-            idPrefix="buy"
-            onChange={(next) => setForm((current) => ({ ...current, location: next }))}
-          >
-            <h3 className="section-label"><Building2 size={18} /> Buyer Details</h3>
-            <Input label="Company / Firm Name" icon={Building2} value={form.application.company} error={errors.company} onChange={(event) => patchApplication({ company: event.target.value })} />
-            <SearchSelect
-              id="buy-crop"
-              label="Select Crop"
-              placeholder="Type or select a crop"
-              value={form.application.crop}
-              selectedLabel={cropName}
-              error={errors.crop}
-              options={crops.map((crop) => ({ id: crop.id, label: formatCropName(crop, form.location) }))}
-              onChange={(item) => patchApplication({ crop: item?.id || '' })}
+          <CropSelect
+            id="buy-crop-filter"
+            label="Crop Selection"
+            value={filters.crop}
+            customName={filters.customCrop}
+            location={filters.location}
+            onChange={({ id }) => patchFilters({
+              crop: id,
+              customCrop: id === OTHER_CROP_ID ? filters.customCrop : '',
+            })}
+            onCustomNameChange={(customCrop) => patchFilters({ customCrop })}
+          />
+          <div className="filter-grid">
+            <Input
+              label="Quantity"
+              icon={Scale}
+              inputMode="decimal"
+              placeholder="e.g. 100"
+              value={filters.quantity}
+              onChange={(event) => patchFilters({ quantity: event.target.value })}
             />
-            <div className="grid-2">
-              <Input label="Required Quantity" icon={Scale} inputMode="decimal" value={form.application.quantity} error={errors.quantity} onChange={(event) => patchApplication({ quantity: event.target.value })} />
-              <Select label="Unit" value={form.application.unit} error={errors.unit} options={quantityUnits} onChange={(event) => patchApplication({ unit: event.target.value })} />
+            <Select
+              label="Unit"
+              value={filters.unit}
+              options={quantityUnits}
+              onChange={(event) => patchFilters({ unit: event.target.value })}
+            />
+          </div>
+          <div className="buy-confirm-row">
+            <p className="field-hint">
+              Seller details update as soon as you change crop, location, or quantity.
+            </p>
+            <Button type="button" onClick={confirmMatches} disabled={matchedSellers.length === 0}>
+              Confirm
+            </Button>
+          </div>
+        </div>
+
+        <section className="buy-sellers-section" aria-live="polite">
+          <div className="section-head">
+            <div>
+              <h2 className="section-title">Seller details</h2>
+              <p className="muted">
+                Showing {matchedSellers.length} seller{matchedSellers.length === 1 ? '' : 's'} for {cropLabel}
+                {' · '}
+                {quantityLabel}
+                {placeName(filters.location, 'district')
+                  ? ` · ${placeName(filters.location, 'district')}`
+                  : ''}
+              </p>
             </div>
-            <Input label="Budget per quintal (₹)" inputMode="decimal" value={form.application.price} error={errors.price} onChange={(event) => patchApplication({ price: event.target.value })} />
-            <FileUpload label="Company Registration Document" file={file} onChange={setFile} error={errors.file} />
-          </LocationDetailsStep>
-          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel="Submit" />
-        </>
-      )}
-    </MultiStepForm>
+          </div>
+
+          {matchedSellers.length === 0 ? (
+            <EmptyState
+              title="No sellers match these details"
+              message="Change the crop, location, or quantity to see available sellers."
+            />
+          ) : (
+            <div className="card-grid listing-grid">
+              {matchedSellers.map((seller) => {
+                const crop = getCrop(seller.cropId);
+                return (
+                  <article key={seller.id} className="listing-card mandi-card">
+                    <img
+                      className="listing-thumb"
+                      src={crop?.image || '/images/crops/paddy.jpg'}
+                      alt=""
+                      loading="lazy"
+                    />
+                    <div className="listing-body mandi-card-body">
+                      <div className="listing-top">
+                        <h2>{seller.partyName}</h2>
+                        <Badge tone={seller.verified ? 'success' : 'info'}>
+                          {seller.verified ? 'Verified' : 'Seller'}
+                        </Badge>
+                      </div>
+                      <p className="muted mandi-meta">
+                        <MapPin size={16} />
+                        {' '}
+                        {placeName(seller.location, 'district') || placeName(seller.location, 'state') || 'India'}
+                        {placeName(seller.location, 'state')
+                          ? `, ${placeName(seller.location, 'state')}`
+                          : ''}
+                      </p>
+                      <div className="metric-row">
+                        <div className="metric metric-green">
+                          <Leaf size={16} />
+                          <span>
+                            <small>Crop</small>
+                            <strong>{formatCropName(crop || seller.crop, seller.location)}</strong>
+                          </span>
+                        </div>
+                        <div className="metric metric-blue">
+                          <Scale size={16} />
+                          <span>
+                            <small>Available</small>
+                            <strong>
+                              {formatNumber(seller.quantity)} {seller.unit}
+                            </strong>
+                          </span>
+                        </div>
+                      </div>
+                      <p className="muted mandi-meta">
+                        Price: {seller.price ? `${formatInr(seller.price)} / Qtl` : 'Open'}
+                        {' · '}
+                        {formatDate(seller.date || seller.createdAt)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-primary listing-action"
+                      onClick={() => openSeller(seller)}
+                    >
+                      View seller
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {confirmed && (
+          <section id="confirmed-sellers" className="surface-card buy-confirmed stack">
+            <div className="listing-top">
+              <h2>Confirmed seller details</h2>
+              <Badge tone="success">Confirmed</Badge>
+            </div>
+            <p className="muted">
+              Based on {confirmed.crop
+                ? formatCropName(getCrop(confirmed.crop) || confirmed.crop, confirmed.location)
+                : 'any crop'}
+              {confirmed.quantity ? ` · ${confirmed.quantity} ${confirmed.unit}` : ''}
+              {placeName(confirmed.location, 'district')
+                ? ` · ${placeName(confirmed.location, 'district')}`
+                : ''}
+            </p>
+            {confirmed.sellers.length === 0 ? (
+              <p className="muted">No sellers matched the confirmed details.</p>
+            ) : (
+              <div className="stack">
+                {confirmed.sellers.map((seller) => {
+                  const crop = getCrop(seller.cropId);
+                  return (
+                    <article key={`confirmed-${seller.id}`} className="record-row">
+                      <div>
+                        <strong>{seller.partyName}</strong>
+                        <p>
+                          {formatCropName(crop || seller.crop, seller.location)}
+                          {' · '}
+                          {formatNumber(seller.quantity)} {seller.unit}
+                          {' · '}
+                          {formatLocation(seller.location)}
+                        </p>
+                        <p>
+                          <Phone size={14} /> {seller.contact || 'Contact after login'}
+                          {seller.verified ? (
+                            <span className="verified-inline">
+                              {' '}
+                              <BadgeCheck size={14} /> Verified
+                            </span>
+                          ) : null}
+                        </p>
+                      </div>
+                      <Button type="button" onClick={() => openSeller(seller)}>
+                        View
+                      </Button>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+
+      <Modal open={Boolean(user && active)} title={active?.partyName || 'Seller'} onClose={closeSeller}>
+        {user && active && (
+          <div className="stack">
+            <p>{formatLocation(active.location)}</p>
+            <p>
+              Crop: {formatCropName(getCrop(active.cropId) || active.crop, active.location)}
+            </p>
+            <p>
+              Available: {formatNumber(active.quantity)} {active.unit}
+            </p>
+            <p>Price: {active.price ? `${formatInr(active.price)} / quintal` : 'Open'}</p>
+            <p>
+              <Phone size={16} /> {active.contact}
+            </p>
+            {active.verified && (
+              <p className="verified-inline">
+                <BadgeCheck size={16} /> Verified seller
+              </p>
+            )}
+            {sent ? (
+              <p className="success-text">Request saved on this device.</p>
+            ) : (
+              <>
+                <Input
+                  label="Message"
+                  multiline
+                  rows={3}
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                />
+                <Button type="button" onClick={contactSeller}>
+                  Contact Seller
+                </Button>
+              </>
+            )}
+          </div>
+        )}
+      </Modal>
+    </div>
   );
 }
