@@ -20,6 +20,7 @@ export const marketplaceListings = [
       pincode: '506006',
     },
     date: '2024-11-02',
+    warehouse: 'Enumamula Collective Godown',
   },
   {
     id: 'm-cotton-sell',
@@ -40,6 +41,7 @@ export const marketplaceListings = [
       pincode: '506003',
     },
     date: '2024-11-08',
+    warehouse: 'Kazipet Cotton Yard',
   },
   {
     id: 'm-maize-buy',
@@ -80,6 +82,7 @@ export const marketplaceListings = [
       pincode: '503224',
     },
     date: '2024-10-29',
+    warehouse: 'Balkonda Pulse Store',
   },
   {
     id: 'm-tomato-buy',
@@ -120,6 +123,112 @@ export const marketplaceListings = [
       pincode: '522301',
     },
     date: '2024-11-05',
+    warehouse: 'Tenali Cold Room 2',
+  },
+  {
+    id: 'm-tomato-sell',
+    type: 'sell',
+    cropId: 'tomato',
+    crop: 'Tomato',
+    quantity: 75,
+    unit: 'Quintals',
+    price: 1850,
+    verified: true,
+    partyName: 'Warangal Fresh Growers',
+    contact: '9876503344',
+    location: {
+      state: 'Telangana',
+      district: 'Warangal',
+      mandal: 'Geesukonda',
+      village: 'Enumamula',
+      pincode: '506006',
+    },
+    date: '2024-11-14',
+    warehouse: 'Enumamula Pack House',
+  },
+  {
+    id: 'm-maize-sell',
+    type: 'sell',
+    cropId: 'maize',
+    crop: 'Maize',
+    quantity: 320,
+    unit: 'Quintals',
+    price: 2050,
+    verified: true,
+    partyName: 'Nizamabad Grain Traders',
+    contact: '9848099001',
+    location: {
+      state: 'Telangana',
+      district: 'Nizamabad',
+      mandal: 'Armoor',
+      village: 'Balkonda',
+      pincode: '503224',
+    },
+    date: '2024-11-16',
+    warehouse: 'Armoor Godown A',
+  },
+  {
+    id: 'm-brinjal-sell',
+    type: 'sell',
+    cropId: 'brinjal',
+    crop: 'Brinjal',
+    quantity: 45,
+    unit: 'Quintals',
+    price: 2100,
+    verified: false,
+    partyName: 'Madhira Veg Collective',
+    contact: '9700456123',
+    location: {
+      state: 'Telangana',
+      district: 'Khammam',
+      mandal: 'Madhira',
+      village: 'Madhira',
+      pincode: '507203',
+    },
+    date: '2024-11-19',
+    warehouse: 'Madhira Market Yard Store',
+  },
+  {
+    id: 'm-paddy-sell-2',
+    type: 'sell',
+    cropId: 'paddy',
+    crop: 'Paddy',
+    quantity: 500,
+    unit: 'Quintals',
+    price: 2250,
+    verified: true,
+    partyName: 'Hanamkonda Rice Producers',
+    contact: '9988776655',
+    location: {
+      state: 'Telangana',
+      district: 'Warangal',
+      mandal: 'Warangal',
+      village: 'Kazipet',
+      pincode: '506003',
+    },
+    date: '2024-11-21',
+    warehouse: 'Kazipet Warehouse 4',
+  },
+  {
+    id: 'm-chickpea-sell-2',
+    type: 'sell',
+    cropId: 'chickpea',
+    crop: 'Chickpea',
+    quantity: 150,
+    unit: 'Quintals',
+    price: 6050,
+    verified: true,
+    partyName: 'Guntur Pulse House',
+    contact: '9866123450',
+    location: {
+      state: 'Andhra Pradesh',
+      district: 'Guntur',
+      mandal: 'Tenali',
+      village: 'Kollipara',
+      pincode: '522301',
+    },
+    date: '2024-11-22',
+    warehouse: 'Kollipara Pulse Store',
   },
   {
     id: 'm-brinjal-buy',
@@ -172,6 +281,12 @@ export function filterListings(items, filters) {
     if (filters.location && !samePlace(item.location, filters.location, 'state')) return false;
     if (filters.location && !samePlace(item.location, filters.location, 'district')) return false;
     if (filters.location && !samePlace(item.location, filters.location, 'subDistrict')) return false;
+    if (filters.location && !samePlace(item.location, filters.location, 'village')) return false;
+    if (filters.location?.pincode) {
+      const wantedPin = String(filters.location.pincode).trim();
+      const itemPin = String(item.location?.pincode || '').trim();
+      if (wantedPin && itemPin && itemPin !== wantedPin) return false;
+    }
     if (filters.verified && !item.verified) return false;
     if (filters.quantity && Number(item.quantity) < Number(filters.quantity)) return false;
     if (filters.maxPrice && (!item.price || Number(item.price) > Number(filters.maxPrice))) return false;

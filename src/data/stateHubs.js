@@ -125,7 +125,10 @@ export function buildStateWarehouses() {
       name: `${hub.district} ${kind.type}`,
       type: kind.type,
       image: storageImageFor(kind.type, index),
-      location: { ...hub },
+      location: {
+        ...hub,
+        pincode: String(500000 + ((index * 137) % 49999)).padStart(6, '0'),
+      },
       capacity: `${capacity.toLocaleString('en-IN')} MT`,
       available: `${available.toLocaleString('en-IN')} MT`,
       squareFeet,

@@ -1,4 +1,5 @@
 import {
+  Search,
   ShieldCheck,
   ShoppingCart,
   Sprout,
@@ -53,14 +54,12 @@ export default function Home() {
               storage — all in one place for farmers and traders.
             </p>
             <div className="hero-cta">
-              <div className="hero-cta-stack">
-                <Button to="/farmer/crops" className="hero-apply-btn" icon={<Sprout size={22} />}>
-                  Apply Here
-                </Button>
-                <Link to="/search-application" className="hero-search-link">
-                  Search Application Number
-                </Link>
-              </div>
+              <Button to="/farmer/crops" className="hero-apply-btn" icon={<Sprout size={22} />}>
+                Apply Here
+              </Button>
+              <Button to="/search-application" className="hero-search-btn" icon={<Search size={20} />}>
+                Search Application Numbers
+              </Button>
             </div>
           </div>
           {!user && (

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BadgeCheck, Leaf, MapPin, Phone, Scale } from 'lucide-react';
+import { Leaf, Scale } from 'lucide-react';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
 import Badge from '../components/common/Badge';
@@ -8,15 +8,15 @@ import Button from '../components/common/Button';
 import Modal from '../components/common/Modal';
 import EmptyState from '../components/common/EmptyState';
 import CropSelect from '../components/crops/CropSelect';
+import SellerDetailsBlock from '../components/marketplace/SellerDetailsBlock';
 import LocationSelector from '../components/layout/LocationSelector';
 import ListingBanner from '../components/layout/ListingBanner';
 import { formatCropName, getCrop, OTHER_CROP_ID, quantityUnits, resolveCropLabel } from '../data/crops';
-import { emptyLocation, formatLocation, placeName } from '../data/locations';
+import { emptyLocation, placeName } from '../data/locations';
 import { getSellListings, matchSellers } from '../data/marketplace';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
-import { formatDate, formatInr, formatNumber } from '../utils/formatters';
 
 export default function BuyCrop() {
   const { user } = useAuth();
@@ -37,6 +37,17 @@ export default function BuyCrop() {
   usePageMeta('Crop Buyer (For Traders Only) | AgriPortal', 'Find crop sellers by crop, location, and quantity.');
 
   const allSellers = useMemo(() => getSellListings(sellListings), [sellListings]);
+
+  const hasActiveFilters = Boolean(
+    filters.crop
+    || filters.customCrop.trim()
+    || filters.quantity
+    || placeName(filters.location, 'state')
+    || placeName(filters.location, 'district')
+    || placeName(filters.location, 'subDistrict')
+    || placeName(filters.location, 'village')
+    || filters.location?.pincode,
+  );
 
   const matchedSellers = useMemo(() => {
     const base = matchSellers(allSellers, {
@@ -92,6 +103,7 @@ export default function BuyCrop() {
   function confirmMatches() {
     setConfirmed({
       crop: filters.crop,
+      customCrop: filters.customCrop,
       quantity: filters.quantity,
       unit: filters.unit,
       location: { ...filters.location },
@@ -130,7 +142,7 @@ export default function BuyCrop() {
       <div className="wrap">
         <ListingBanner
           title="Crop Buyer (For Traders Only)"
-          subtitle="Select crop, location, and quantity to see matching sellers instantly."
+          subtitle="Select crop, location, and quantity to see matching seller details instantly."
           decorate
         />
 
@@ -141,8 +153,8 @@ export default function BuyCrop() {
           <LocationSelector
             mode="filter"
             required={false}
-            showPincode={false}
-            showVillage={false}
+            showPincode
+            showVillage
             idPrefix="buy-crop"
             value={filters.location}
             onChange={(location) => patchFilters({ location })}
@@ -177,7 +189,7 @@ export default function BuyCrop() {
           </div>
           <div className="buy-confirm-row">
             <p className="field-hint">
-              Seller details update as soon as you change crop, location, or quantity.
+              Seller details expand as soon as you select a crop, location, or quantity.
             </p>
             <Button type="button" onClick={confirmMatches} disabled={matchedSellers.length === 0}>
               Confirm
@@ -206,11 +218,14 @@ export default function BuyCrop() {
               message="Change the crop, location, or quantity to see available sellers."
             />
           ) : (
-            <div className="card-grid listing-grid">
+            <div className={`card-grid listing-grid ${hasActiveFilters ? 'buy-sellers-expanded' : ''}`}>
               {matchedSellers.map((seller) => {
                 const crop = getCrop(seller.cropId);
                 return (
-                  <article key={seller.id} className="listing-card mandi-card">
+                  <article
+                    key={seller.id}
+                    className={`listing-card mandi-card seller-card ${hasActiveFilters ? 'is-detailed' : ''}`}
+                  >
                     <img
                       className="listing-thumb"
                       src={crop?.image || '/images/crops/paddy.jpg'}
@@ -224,37 +239,23 @@ export default function BuyCrop() {
                           {seller.verified ? 'Verified' : 'Seller'}
                         </Badge>
                       </div>
-                      <p className="muted mandi-meta">
-                        <MapPin size={16} />
-                        {' '}
-                        {placeName(seller.location, 'district') || placeName(seller.location, 'state') || 'India'}
-                        {placeName(seller.location, 'state')
-                          ? `, ${placeName(seller.location, 'state')}`
-                          : ''}
-                      </p>
-                      <div className="metric-row">
-                        <div className="metric metric-green">
-                          <Leaf size={16} />
-                          <span>
-                            <small>Crop</small>
-                            <strong>{formatCropName(crop || seller.crop, seller.location)}</strong>
-                          </span>
-                        </div>
-                        <div className="metric metric-blue">
-                          <Scale size={16} />
-                          <span>
-                            <small>Available</small>
-                            <strong>
-                              {formatNumber(seller.quantity)} {seller.unit}
-                            </strong>
-                          </span>
-                        </div>
-                      </div>
-                      <p className="muted mandi-meta">
-                        Price: {seller.price ? `${formatInr(seller.price)} / Qtl` : 'Open'}
-                        {' · '}
-                        {formatDate(seller.date || seller.createdAt)}
-                      </p>
+                      {hasActiveFilters ? (
+                        <SellerDetailsBlock seller={seller} />
+                      ) : (
+                        <>
+                          <p className="muted mandi-meta">
+                            {formatCropName(crop || seller.crop, seller.location)}
+                            {' · '}
+                            {seller.quantity} {seller.unit}
+                          </p>
+                          <p className="muted mandi-meta">
+                            {[placeName(seller.location, 'village'), placeName(seller.location, 'district'), placeName(seller.location, 'state')]
+                              .filter(Boolean)
+                              .join(', ')}
+                          </p>
+                          <p className="field-hint">Select crop, location, or quantity to see full seller details.</p>
+                        </>
+                      )}
                     </div>
                     <button
                       type="button"
@@ -277,8 +278,12 @@ export default function BuyCrop() {
               <Badge tone="success">Confirmed</Badge>
             </div>
             <p className="muted">
-              Based on {confirmed.crop
-                ? formatCropName(getCrop(confirmed.crop) || confirmed.crop, confirmed.location)
+              Based on {confirmed.crop || confirmed.customCrop
+                ? resolveCropLabel({
+                  cropId: confirmed.crop,
+                  customName: confirmed.customCrop,
+                  cropName: confirmed.customCrop,
+                }, confirmed.location)
                 : 'any crop'}
               {confirmed.quantity ? ` · ${confirmed.quantity} ${confirmed.unit}` : ''}
               {placeName(confirmed.location, 'district')
@@ -289,35 +294,14 @@ export default function BuyCrop() {
               <p className="muted">No sellers matched the confirmed details.</p>
             ) : (
               <div className="stack">
-                {confirmed.sellers.map((seller) => {
-                  const crop = getCrop(seller.cropId);
-                  return (
-                    <article key={`confirmed-${seller.id}`} className="record-row">
-                      <div>
-                        <strong>{seller.partyName}</strong>
-                        <p>
-                          {formatCropName(crop || seller.crop, seller.location)}
-                          {' · '}
-                          {formatNumber(seller.quantity)} {seller.unit}
-                          {' · '}
-                          {formatLocation(seller.location)}
-                        </p>
-                        <p>
-                          <Phone size={14} /> {seller.contact || 'Contact after login'}
-                          {seller.verified ? (
-                            <span className="verified-inline">
-                              {' '}
-                              <BadgeCheck size={14} /> Verified
-                            </span>
-                          ) : null}
-                        </p>
-                      </div>
-                      <Button type="button" onClick={() => openSeller(seller)}>
-                        View
-                      </Button>
-                    </article>
-                  );
-                })}
+                {confirmed.sellers.map((seller) => (
+                  <article key={`confirmed-${seller.id}`} className="seller-confirmed-card">
+                    <SellerDetailsBlock seller={seller} />
+                    <Button type="button" onClick={() => openSeller(seller)}>
+                      View seller
+                    </Button>
+                  </article>
+                ))}
               </div>
             )}
           </section>
@@ -327,22 +311,7 @@ export default function BuyCrop() {
       <Modal open={Boolean(user && active)} title={active?.partyName || 'Seller'} onClose={closeSeller}>
         {user && active && (
           <div className="stack">
-            <p>{formatLocation(active.location)}</p>
-            <p>
-              Crop: {formatCropName(getCrop(active.cropId) || active.crop, active.location)}
-            </p>
-            <p>
-              Available: {formatNumber(active.quantity)} {active.unit}
-            </p>
-            <p>Price: {active.price ? `${formatInr(active.price)} / quintal` : 'Open'}</p>
-            <p>
-              <Phone size={16} /> {active.contact}
-            </p>
-            {active.verified && (
-              <p className="verified-inline">
-                <BadgeCheck size={16} /> Verified seller
-              </p>
-            )}
+            <SellerDetailsBlock seller={active} />
             {sent ? (
               <p className="success-text">Request saved on this device.</p>
             ) : (

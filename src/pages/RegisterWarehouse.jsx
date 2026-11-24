@@ -11,7 +11,7 @@ import LocationDetailsStep from '../components/forms/LocationDetailsStep';
 import ApplicationSummary, { locationSummaryRows } from '../components/forms/ApplicationSummary';
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
-import { squareFeetOptions, storageTypes, temperatureOptions } from '../data/storage';
+import { squareFeetOptions, storageTypes } from '../data/storage';
 import { storageImageFor } from '../data/stateHubs';
 import { formatCropName, OTHER_CROP_ID } from '../data/crops';
 import { APPLICATION_PREFIXES } from '../data/applicationPrefixes';
@@ -278,13 +278,13 @@ export default function RegisterWarehouse() {
                 onChange={(event) => patchApplication({ available: event.target.value })}
               />
             </div>
-            <Select
+            <Input
               label="Temperature"
               icon={Thermometer}
-              placeholder="Select Temperature"
+              placeholder="e.g. 2°C to 8°C or Ambient"
               value={form.application.temperature}
               error={errors.temperature}
-              options={temperatureOptions}
+              hint="Enter the storage temperature range manually."
               onChange={(event) => patchApplication({ temperature: event.target.value })}
             />
             <Input label="Google Location" icon={MapPin} placeholder="Place name or map description" value={form.application.googleLocation} error={errors.googleLocation} onChange={(event) => patchApplication({ googleLocation: event.target.value })} />

@@ -272,7 +272,7 @@ export default function SellCrop() {
               <Select label="Unit" value={form.application.unit} error={errors.unit} options={quantityUnits} onChange={(event) => patchApplication({ unit: event.target.value })} />
             </div>
             <Input label="Expected price per quintal (₹)" inputMode="decimal" value={form.application.price} error={errors.price} onChange={(event) => patchApplication({ price: event.target.value })} />
-            <Input label="(Where you stored your crop)" icon={Warehouse} value={form.application.warehouse} error={errors.warehouse} onChange={(event) => patchApplication({ warehouse: event.target.value })} />
+            <Input label="Warehouse (Where you stored your crop)/ Cold storage" icon={Warehouse} value={form.application.warehouse} error={errors.warehouse} onChange={(event) => patchApplication({ warehouse: event.target.value })} />
             <Input label="Google Location" icon={MapPin} placeholder="Place name or map description" value={form.application.googleLocation} error={errors.googleLocation} onChange={(event) => patchApplication({ googleLocation: event.target.value })} />
             <Input
               label="Description"
