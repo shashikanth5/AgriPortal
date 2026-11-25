@@ -1,4 +1,4 @@
-import { buildStateWarehouses, storageImageFor } from './stateHubs';
+import { buildExtraWarehouses, buildStateWarehouses, storageImageFor } from './stateHubs';
 
 export const storageTypes = ['Godown', 'Cold Storage', 'Warehouse'];
 export const availabilityOptions = ['Available', 'Limited', 'Full'];
@@ -152,4 +152,4 @@ const featuredFacilities = [
   },
 ];
 
-export const storageFacilities = [...buildStateWarehouses(), ...featuredFacilities];
+export const storageFacilities = [...buildStateWarehouses(), ...buildExtraWarehouses(40), ...featuredFacilities];

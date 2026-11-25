@@ -1,4 +1,4 @@
-import { buildStateMandis, mandiImageFor } from './stateHubs';
+import { buildExtraMandis, buildStateMandis, mandiImageFor } from './stateHubs';
 
 /** Extra featured mandis (in addition to one per state). */
 const featuredMandis = [
@@ -116,4 +116,4 @@ const featuredMandis = [
   },
 ];
 
-export const mandis = [...buildStateMandis(), ...featuredMandis];
+export const mandis = [...buildStateMandis(), ...buildExtraMandis(40), ...featuredMandis];
