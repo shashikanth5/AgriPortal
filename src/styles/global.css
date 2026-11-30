@@ -2203,6 +2203,20 @@ textarea.control { min-height: 120px; resize: vertical; }
 }
 .submit-confirm-tick { flex: none; line-height: 1.2; }
 .submit-confirm-check span:last-child { min-width: 0; }
+.submit-block-error {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--danger);
+  background: #fff1f1;
+  border: 1px solid #f0c2c2;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 600;
+}
 .step-indicator { display: flex; align-items: center; gap: 12px; list-style: none; margin: 8px 0 0; padding: 0; flex-wrap: wrap; }
 .step-item { display: flex; align-items: center; gap: 10px; color: #8b8b8b; font-size: 14px; font-weight: 500; line-height: 20px; }
 .step-chip { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; background: #e6e6e6; color: #666; font-weight: 600; flex: none; }

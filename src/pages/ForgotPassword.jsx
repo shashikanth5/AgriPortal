@@ -8,7 +8,7 @@ import Button from '../components/common/Button';
 import SubmitConfirmation from '../components/forms/SubmitConfirmation';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../utils/usePageMeta';
-import { hasErrors, validateMobile, validatePassword } from '../utils/validation';
+import { hasErrors, submitWarningMessage, validateMobile, validatePassword } from '../utils/validation';
 
 export default function ForgotPassword() {
   const { resetPassword } = useAuth();
@@ -16,12 +16,17 @@ export default function ForgotPassword() {
   const [done, setDone] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [formError, setFormError] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const [errors, setErrors] = useState({});
   const [form, setForm] = useState({ mobile: '', otp: '', password: '', confirm: '' });
   usePageMeta('Forgot Password | AgriPortal', 'Reset a prototype AgriPortal password with the simulated OTP.');
 
   function submit(event) {
     event.preventDefault();
+    if (!confirmed) {
+      setSubmitError('Please tick the confirmation checkbox before submitting.');
+      return;
+    }
     const next = {
       mobile: validateMobile(form.mobile),
       otp: otpVerified ? '' : 'Verify OTP before resetting the password',
@@ -29,10 +34,15 @@ export default function ForgotPassword() {
       confirm: form.password !== form.confirm ? 'Passwords do not match' : '',
     };
     setErrors(next);
-    if (hasErrors(next) || !confirmed) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next));
+      return;
+    }
+    setSubmitError('');
     const result = resetPassword(form.mobile, form.password);
     if (!result.ok) {
       setFormError(result.message);
+      setSubmitError(result.message);
       return;
     }
     setDone(true);
@@ -77,9 +87,13 @@ export default function ForgotPassword() {
             <SubmitConfirmation
               id="forgot-submit-confirm"
               confirmed={confirmed}
-              onChange={setConfirmed}
+              error={submitError}
+              onChange={(next) => {
+                setConfirmed(next);
+                if (next) setSubmitError('');
+              }}
             />
-            <Button type="submit" fullWidth disabled={!confirmed}>
+            <Button type="submit" fullWidth>
               Reset password
             </Button>
           </div>

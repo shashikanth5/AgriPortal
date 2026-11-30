@@ -13,7 +13,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { usePageMeta } from '../utils/usePageMeta';
 import { emptyLocation } from '../data/locations';
 import { dashboardPath } from '../utils/formatters';
-import { hasErrors, required, validateEmail, validateLocation, validateMobile, validatePassword } from '../utils/validation';
+import { hasErrors, required, submitWarningMessage, validateEmail, validateLocation, validateMobile, validatePassword } from '../utils/validation';
 
 const steps = [
   { id: 1, label: 'Verification', doneLabel: 'Verification' },
@@ -27,6 +27,7 @@ export default function Register() {
   const [showErrors, setShowErrors] = useState(false);
   const [formError, setFormError] = useState('');
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [done, setDone] = useState(null);
   const [form, setForm] = useState({
     verification: {
@@ -67,8 +68,12 @@ export default function Register() {
     const next = accountErrors();
     setShowErrors(true);
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next, 'Please fill all required fields before continuing.'));
+      return;
+    }
     setErrors({});
+    setSubmitError('');
     setStep(2);
     window.scrollTo(0, 0);
   }
@@ -77,7 +82,11 @@ export default function Register() {
     event.preventDefault();
     const next = validateLocation(form.location);
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next));
+      return;
+    }
+    setSubmitError('');
     const result = register({
       role: 'user',
       firstName: account.firstName.trim(),
@@ -89,6 +98,7 @@ export default function Register() {
     });
     if (!result.ok) {
       setFormError(result.message);
+      setSubmitError(result.message);
       return;
     }
     setDone(true);
@@ -163,7 +173,7 @@ export default function Register() {
             </div>
             <Input label={t('Email ID')} icon={Mail} type="email" value={account.email} error={showErrors ? errors.email : ''} onChange={(event) => patchVerification({ email: event.target.value })} />
           </VerificationStep>
-          <StepNavigation step={1} canContinue={account.verified} onContinue={continueStep} />
+          <StepNavigation step={1} canContinue={account.verified} onContinue={continueStep} submitError={step === 1 ? submitError : ''} />
           <p className="center-links">
             {t('Already have an account?')} <Link to="/login">{t('Login here')}</Link>
           </p>
@@ -178,7 +188,7 @@ export default function Register() {
             onChange={(next) => setForm((current) => ({ ...current, location: next }))}
           />
           {formError && <p className="field-error">{formError}</p>}
-          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel="Create Account" />
+          <StepNavigation step={2} onBack={() => { setStep(1); setSubmitError(''); window.scrollTo(0, 0); }} submitLabel="Create Account" submitError={submitError} />
         </>
       )}
     </MultiStepForm>

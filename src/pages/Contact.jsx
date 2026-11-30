@@ -4,7 +4,7 @@ import Input from '../components/common/Input';
 import Button from '../components/common/Button';
 import SubmitConfirmation from '../components/forms/SubmitConfirmation';
 import { usePageMeta } from '../utils/usePageMeta';
-import { hasErrors, required, validateEmail, validateMobile } from '../utils/validation';
+import { hasErrors, required, submitWarningMessage, validateEmail, validateMobile } from '../utils/validation';
 
 const emptyForm = { name: '', mobile: '', email: '', subject: '', message: '' };
 
@@ -12,6 +12,7 @@ export default function Contact() {
   const [sent, setSent] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [form, setForm] = useState(emptyForm);
   usePageMeta('Contact Us | AgriPortal', 'Contact the AgriPortal helpline, email, and Hyderabad office.');
 
@@ -21,6 +22,10 @@ export default function Contact() {
 
   function submit(event) {
     event.preventDefault();
+    if (!confirmed) {
+      setSubmitError('Please tick the confirmation checkbox before submitting.');
+      return;
+    }
     const next = {
       name: required(form.name),
       mobile: validateMobile(form.mobile),
@@ -29,7 +34,11 @@ export default function Contact() {
       message: required(form.message),
     };
     setErrors(next);
-    if (hasErrors(next) || !confirmed) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next));
+      return;
+    }
+    setSubmitError('');
     setSent(true);
   }
 
@@ -78,6 +87,7 @@ export default function Contact() {
                     setConfirmed(false);
                     setForm(emptyForm);
                     setErrors({});
+                    setSubmitError('');
                   }}
                 >
                   Write another message
@@ -106,9 +116,13 @@ export default function Contact() {
                     <SubmitConfirmation
                       id="contact-submit-confirm"
                       confirmed={confirmed}
-                      onChange={setConfirmed}
+                      error={submitError}
+                      onChange={(next) => {
+                        setConfirmed(next);
+                        if (next) setSubmitError('');
+                      }}
                     />
-                    <Button type="submit" disabled={!confirmed}>Send message</Button>
+                    <Button type="submit">Send message</Button>
                   </div>
                 </form>
               </>

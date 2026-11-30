@@ -18,7 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
 import { applicationNumber } from '../utils/formatters';
-import { fileMeta, hasErrors, required, validateFile, validateLocation, validateMobile, validatePositive } from '../utils/validation';
+import { fileMeta, hasErrors, required, submitWarningMessage, validateFile, validateLocation, validateMobile, validatePositive } from '../utils/validation';
 
 function seedLocation(user) {
   if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return formLocation(user.location);
@@ -33,6 +33,7 @@ export default function SellCrop() {
   const [step, setStep] = useState(1);
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [done, setDone] = useState(null);
   const [editingId, setEditingId] = useState('');
   const [file, setFile] = useState(null);
@@ -122,8 +123,12 @@ export default function SellCrop() {
     };
     setShowErrors(true);
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next, 'Please fill all required fields before continuing.'));
+      return;
+    }
     setErrors({});
+    setSubmitError('');
     setStep(2);
     window.scrollTo(0, 0);
   }
@@ -144,7 +149,11 @@ export default function SellCrop() {
       ...validateLocation(form.location),
     };
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next));
+      return;
+    }
+    setSubmitError('');
     const payload = {
       userId: user.id,
       cropId: form.application.crop,
@@ -241,7 +250,7 @@ export default function SellCrop() {
             onChange={patchVerification}
             onVerified={(verified) => patchVerification({ verified })}
           />
-          <StepNavigation step={1} canContinue={form.verification.verified} onContinue={continueStep} />
+          <StepNavigation step={1} canContinue={form.verification.verified} onContinue={continueStep} submitError={step === 1 ? submitError : ''} />
         </>
       ) : (
         <>
@@ -285,7 +294,7 @@ export default function SellCrop() {
             />
             <FileUpload label="Company Registration Document" file={file} onChange={setFile} error={errors.file} />
           </LocationDetailsStep>
-          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit'} />
+          <StepNavigation step={2} onBack={() => { setStep(1); setSubmitError(''); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit'} submitError={submitError} />
         </>
       )}
     </MultiStepForm>

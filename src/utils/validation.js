@@ -105,6 +105,11 @@ export function hasErrors(errors) {
   });
 }
 
+/** Short warning shown next to Submit when required fields are incomplete. */
+export function submitWarningMessage(errors, message = 'Please fill all required fields before submitting.') {
+  return hasErrors(errors) ? message : '';
+}
+
 export function fileMeta(file) {
   if (!file) return null;
   return { name: file.name, size: file.size, type: file.type || 'application/octet-stream' };

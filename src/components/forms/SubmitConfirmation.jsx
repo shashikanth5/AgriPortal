@@ -2,6 +2,7 @@ export default function SubmitConfirmation({
   confirmed,
   onChange,
   id = 'submit-confirm',
+  error = '',
 }) {
   return (
     <div className="submit-confirm">
@@ -19,6 +20,12 @@ export default function SubmitConfirmation({
         <span className="submit-confirm-tick" aria-hidden="true">✅</span>
         <span>I have reviewed all the details and confirm that the information provided is correct.</span>
       </label>
+      {error ? (
+        <p className="submit-block-error" role="alert">
+          <span aria-hidden="true">⚠️</span>
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

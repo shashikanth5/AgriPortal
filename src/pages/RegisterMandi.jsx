@@ -18,7 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
 import { applicationNumber, dashboardPath } from '../utils/formatters';
-import { hasErrors, required, validateLocation, validateMobile } from '../utils/validation';
+import { hasErrors, required, submitWarningMessage, validateLocation, validateMobile } from '../utils/validation';
 
 const hourOptions = Array.from({ length: 12 }, (_, index) => String(index + 1));
 const minuteOptions = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0'));
@@ -53,6 +53,7 @@ export default function RegisterMandi() {
   const [step, setStep] = useState(1);
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [done, setDone] = useState(null);
   const [editingId, setEditingId] = useState('');
   const [form, setForm] = useState({
@@ -128,8 +129,12 @@ export default function RegisterMandi() {
     };
     setShowErrors(true);
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next, 'Please fill all required fields before continuing.'));
+      return;
+    }
     setErrors({});
+    setSubmitError('');
     setStep(2);
     window.scrollTo(0, 0);
   }
@@ -144,7 +149,11 @@ export default function RegisterMandi() {
       ...validateLocation(form.location),
     };
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next));
+      return;
+    }
+    setSubmitError('');
     const payload = {
       userId: user.id,
       name: form.application.name.trim(),
@@ -227,7 +236,7 @@ export default function RegisterMandi() {
             onChange={patchVerification}
             onVerified={(verified) => patchVerification({ verified })}
           />
-          <StepNavigation step={1} canContinue={form.verification.verified} onContinue={continueStep} />
+          <StepNavigation step={1} canContinue={form.verification.verified} onContinue={continueStep} submitError={step === 1 ? submitError : ''} />
         </>
       ) : (
         <>
@@ -282,7 +291,7 @@ export default function RegisterMandi() {
               onChange={(regularCrops) => patchApplication({ regularCrops })}
             />
           </LocationDetailsStep>
-          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit'} />
+          <StepNavigation step={2} onBack={() => { setStep(1); setSubmitError(''); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit'} submitError={submitError} />
         </>
       )}
     </MultiStepForm>

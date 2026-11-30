@@ -5,7 +5,7 @@ import Input from '../common/Input';
 import Button from '../common/Button';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { hasErrors, validateMobile, validatePassword } from '../../utils/validation';
+import { hasErrors, submitWarningMessage, validateMobile, validatePassword } from '../../utils/validation';
 import { dashboardPath } from '../../utils/formatters';
 
 export default function LoginForm({ compact = false, redirectTo }) {
@@ -16,6 +16,7 @@ export default function LoginForm({ compact = false, redirectTo }) {
   const [form, setForm] = useState({ mobile: '', password: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
+  const [submitError, setSubmitError] = useState('');
 
   function submit(event) {
     event.preventDefault();
@@ -30,10 +31,15 @@ export default function LoginForm({ compact = false, redirectTo }) {
     };
     if (form.password === 'demo123') next.password = '';
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next));
+      return;
+    }
+    setSubmitError('');
     const result = login(form);
     if (!result.ok) {
       setFormError(result.message);
+      setSubmitError(result.message);
       return;
     }
     const redirect = redirectTo || params.get('redirect');
@@ -66,6 +72,12 @@ export default function LoginForm({ compact = false, redirectTo }) {
           <ShieldCheck size={14} /> Prototype login. Use 9876543210 and demo123, or a registered account. Password is not sent to a server.
         </p>
       )}
+      {submitError ? (
+        <p className="submit-block-error" role="alert">
+          <span aria-hidden="true">⚠️</span>
+          {submitError}
+        </p>
+      ) : null}
       <Button type="submit" fullWidth>
         {t('Login')}
       </Button>

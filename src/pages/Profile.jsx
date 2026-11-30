@@ -7,7 +7,7 @@ import LocationSelector from '../components/layout/LocationSelector';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../utils/usePageMeta';
 import { emptyLocation, formLocation } from '../data/locations';
-import { hasErrors, required, validateEmail, validateLocation, validateMobile } from '../utils/validation';
+import { hasErrors, required, submitWarningMessage, validateEmail, validateLocation, validateMobile } from '../utils/validation';
 import { dashboardPath } from '../utils/formatters';
 
 export default function Profile() {
@@ -15,6 +15,7 @@ export default function Profile() {
   const [saved, setSaved] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [form, setForm] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
@@ -26,6 +27,10 @@ export default function Profile() {
 
   function submit(event) {
     event.preventDefault();
+    if (!confirmed) {
+      setSubmitError('Please tick the confirmation checkbox before submitting.');
+      return;
+    }
     const next = {
       firstName: required(form.firstName),
       lastName: required(form.lastName),
@@ -34,7 +39,11 @@ export default function Profile() {
       ...validateLocation(form.location),
     };
     setErrors(next);
-    if (hasErrors(next) || !confirmed) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next));
+      return;
+    }
+    setSubmitError('');
     updateProfile(form);
     setSaved(true);
   }
@@ -55,9 +64,13 @@ export default function Profile() {
           <SubmitConfirmation
             id="profile-submit-confirm"
             confirmed={confirmed}
-            onChange={setConfirmed}
+            error={submitError}
+            onChange={(next) => {
+              setConfirmed(next);
+              if (next) setSubmitError('');
+            }}
           />
-          <Button type="submit" disabled={!confirmed}>Save profile</Button>
+          <Button type="submit">Save profile</Button>
         </div>
         <Button to={dashboardPath()} variant="outline">Back to dashboard</Button>
       </form>

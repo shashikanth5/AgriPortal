@@ -11,7 +11,7 @@ import LocationDetailsStep from '../components/forms/LocationDetailsStep';
 import ApplicationSummary, { locationSummaryRows } from '../components/forms/ApplicationSummary';
 import StepNavigation from '../components/forms/StepNavigation';
 import SuccessScreen from '../components/forms/SuccessScreen';
-import { squareFeetOptions, storageTypes } from '../data/storage';
+import { storageTypes } from '../data/storage';
 import { storageImageFor } from '../data/stateHubs';
 import { formatCropName, OTHER_CROP_ID } from '../data/crops';
 import { APPLICATION_PREFIXES } from '../data/applicationPrefixes';
@@ -20,7 +20,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
 import { applicationNumber, dashboardPath } from '../utils/formatters';
-import { fileMeta, hasErrors, required, validateFile, validateLocation, validateMobile, validatePositive } from '../utils/validation';
+import { fileMeta, hasErrors, required, submitWarningMessage, validateFile, validateLocation, validateMobile, validatePositive } from '../utils/validation';
 
 function suitableCropLabelsFromList(list = [], location = null) {
   return list
@@ -46,6 +46,7 @@ export default function RegisterWarehouse() {
   const [step, setStep] = useState(1);
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [done, setDone] = useState(null);
   const [editingId, setEditingId] = useState('');
   const [file, setFile] = useState(null);
@@ -124,8 +125,12 @@ export default function RegisterWarehouse() {
     };
     setShowErrors(true);
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next, 'Please fill all required fields before continuing.'));
+      return;
+    }
     setErrors({});
+    setSubmitError('');
     setStep(2);
     window.scrollTo(0, 0);
   }
@@ -144,7 +149,11 @@ export default function RegisterWarehouse() {
       ...validateLocation(form.location),
     };
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next));
+      return;
+    }
+    setSubmitError('');
     const squareFeet = Number(form.application.squareFeet);
     const availableMt = Number(form.application.available);
     const payload = {
@@ -244,7 +253,7 @@ export default function RegisterWarehouse() {
             onChange={patchVerification}
             onVerified={(verified) => patchVerification({ verified })}
           />
-          <StepNavigation step={1} canContinue={form.verification.verified} onContinue={continueStep} />
+          <StepNavigation step={1} canContinue={form.verification.verified} onContinue={continueStep} submitError={step === 1 ? submitError : ''} />
         </>
       ) : (
         <>
@@ -259,14 +268,14 @@ export default function RegisterWarehouse() {
             <Input label="Warehouse Name" icon={Building2} value={form.application.name} error={errors.name} onChange={(event) => patchApplication({ name: event.target.value })} />
             <Select label="Type" icon={Warehouse} value={form.application.type} error={errors.type} options={storageTypes} onChange={(event) => patchApplication({ type: event.target.value })} />
             <div className="grid-2">
-              <Select
+              <Input
                 label="Available space in square feet"
                 icon={Ruler}
-                placeholder="Select Sq. Ft."
+                inputMode="numeric"
+                placeholder="e.g. 10000"
                 value={form.application.squareFeet}
                 error={errors.squareFeet}
-                options={squareFeetOptions}
-                onChange={(event) => patchApplication({ squareFeet: event.target.value })}
+                onChange={(event) => patchApplication({ squareFeet: event.target.value.replace(/[^\d]/g, '') })}
               />
               <Input
                 label="Available capacity in (MT)"
@@ -300,7 +309,7 @@ export default function RegisterWarehouse() {
             />
             <FileUpload label="Warehouse Registration Document" file={file} onChange={setFile} error={errors.file} />
           </LocationDetailsStep>
-          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit'} />
+          <StepNavigation step={2} onBack={() => { setStep(1); setSubmitError(''); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit'} submitError={submitError} />
         </>
       )}
     </MultiStepForm>

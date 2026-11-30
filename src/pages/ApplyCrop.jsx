@@ -19,7 +19,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { usePageMeta } from '../utils/usePageMeta';
 import { applicationNumber, createId } from '../utils/formatters';
-import { hasErrors, required, validateLocation, validateMobile, validatePositive } from '../utils/validation';
+import { hasErrors, required, submitWarningMessage, validateLocation, validateMobile, validatePositive } from '../utils/validation';
 
 function seedLocation(user, portalLocation) {
   if (user?.location?.stateId || user?.location?.stateName || user?.location?.state) return formLocation(user.location);
@@ -36,6 +36,7 @@ export default function ApplyCrop() {
   const [step, setStep] = useState(1);
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [done, setDone] = useState(null);
   const [editingId, setEditingId] = useState('');
   const [surveys, setSurveys] = useState(() => [{ id: createId('sv'), value: '' }]);
@@ -124,8 +125,12 @@ export default function ApplyCrop() {
     };
     setShowErrors(true);
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next, 'Please fill all required fields before continuing.'));
+      return;
+    }
     setErrors({});
+    setSubmitError('');
     setStep(2);
     window.scrollTo(0, 0);
   }
@@ -142,7 +147,11 @@ export default function ApplyCrop() {
       surveys: surveyError,
     };
     setErrors(next);
-    if (hasErrors(next)) return;
+    if (hasErrors(next)) {
+      setSubmitError(submitWarningMessage(next));
+      return;
+    }
+    setSubmitError('');
     const payload = {
       userId: user.id,
       applicantName: form.verification.applicantName.trim(),
@@ -221,7 +230,7 @@ export default function ApplyCrop() {
             onChange={patchVerification}
             onVerified={(verified) => patchVerification({ verified })}
           />
-          <StepNavigation step={1} canContinue={form.verification.verified} onContinue={continueStep} />
+          <StepNavigation step={1} canContinue={form.verification.verified} onContinue={continueStep} submitError={step === 1 ? submitError : ''} />
         </>
       ) : (
         <>
@@ -318,7 +327,7 @@ export default function ApplyCrop() {
               onChange={(event) => setForm((current) => ({ ...current, application: { ...current.application, insurance: event.target.value } }))}
             />
           </LocationDetailsStep>
-          <StepNavigation step={2} onBack={() => { setStep(1); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit Application'} />
+          <StepNavigation step={2} onBack={() => { setStep(1); setSubmitError(''); window.scrollTo(0, 0); }} submitLabel={editingId ? 'Update / Resubmit' : 'Submit Application'} submitError={submitError} />
         </>
       )}
     </MultiStepForm>
